@@ -1,13 +1,14 @@
 # Устойчивые соглашения
 
-- Учебное волновое уравнение, вариант 1; solver только C++11. Python >=3.6 stdlib используется исключительно для integration tests.
-- N — число физических узлов по каждой оси, включая границы; N>=3, h=L/(N-1). Все физические грани строго нулевые.
-- Один исходник `src/main.cpp` компилируется отдельно в sequential/OpenMP/MPI/hybrid через WAVE_OMP/WAVE_MPI. Sequential не требует MPI/OpenMP; MPI не требует OpenMP.
-- MPI разбивает внутренние узлы на непериодические Cartesian blocks с остатками, без пустых блоков; hybrid использует MPI_THREAD_FUNNELED.
-- Сборка GNU: `make all`; standalone sequential: `make seq`. Локальный LLVM OpenMP: override `CXX_OMP` и при необходимости `OMPFLAGS`.
-- `make test` проверяет доступные собранные backend с явными skips; `make test-all` требует весь набор. Строгие subsets: test-serial, test-omp, test-mpi.
-- Test targets проверяют Python>=3.6 до сборки; PYTHON — один executable. Штатный Polus QA выбирает shared interpreter через WAVE_QA_PYTHON и проверяет его внутри allocation до clean/build; smoke от Python не зависит.
-- TEST_PROFILE=bounded запускает исходные integration tests с N<=33, K<=40, ranks<=5 и hybrid<=6 workers, включая 2D MPI layout P4. Default локальных tests — full; qa-polus/submit-qa используют bounded, full QA требует отдельного разрешения/ресурсов.
-- На Polus любые вычисления и QA запускаются только в LSF allocation. `make submit-smoke` / `make submit-qa` только отправляют bounded задания и возвращают ответ bsub с job ID; сами не ждут.
-- Timing: сумма compute+halo интервалов переходов, max по MPI ranks, без аналитических ошибок, их collectives, initialization и I/O. Не путать error_final с error_max_time.
-- При изменении compiler/flags пересобирать через `make clean`: Make не отслеживает значения command-line переменных.
+- Текущий scope — только sequential/OpenMP, C99. MPI/hybrid не входят в активные исходники, сборку и тесты.
+- `src/sequential.c` и `src/openmp.c` имеют явные самостоятельные solve flows: три массива double, init, первый полушаг, K переходов, error и timing. Слои меняются перестановкой указателей без копирования. Допустимо дублирование понятных циклов. Никаких driver/coordinator/backend abstractions или grid class.
+- `src/common.h` — только небольшие общие параметры, простой CLI, аналитическая форма и вывод. Входные параметры контролируемые: прямые atoi/atof, без conversion wrappers, проверки формата строк и переполнения. Сохранять только краткие математические условия N>=3, K>=0, конечных положительных длин и CFL. Python >=3.6 stdlib используется только для численных тестов, не для решения сеточного уравнения.
+- N — число физических узлов по каждой оси вместе с границами; N>=3, h_a=L_a/(N-1), Lx/Ly/Lz независимы. Все грани строго нулевые, начальная скорость нулевая.
+- Сохранять арифметику stencil и порядок i,j,k (k contiguous), первый шаг с половиной Laplacian, default stable dt. Не добавлять sin в stencil и новые оптимизации без отдельного согласования.
+- OpenMP: отдельная команда на каждый переход, single для размера команды, for collapse(2) schedule(static); init parallel for, error parallel for с max reduction. Sequential без OpenMP dependencies.
+- Timing — сумма wall-time compute-интервалов через POSIX clock_gettime(CLOCK_MONOTONIC) с первым шагом, командами/синхронизацией и перестановкой указателей; без initialization, аналитических ошибок, dump и I/O. error_final не путать с error_max_time.
+- `make all`, `make seq`, `make omp`, `make test`, `make clean`. Имена build/wave_seq и build/wave_omp сохраняются. CC=gcc, CC_OMP=$(CC), CFLAGS для C99, -lm и Linux -lrt; C++ dependencies у решателей нет. При изменении compiler/flags нужен make clean. Локальный LLVM OpenMP задаётся через CC_OMP/OMPFLAGS.
+- На Polus любые вычисления и QA только внутри LSF allocation. `make submit-stage1` только отправляет job и возвращает job ID. Не запускать jobs без явного разрешения; отсутствующие зависимости существующего скрипта не обходить. checks/probe.cpp — внешняя историческая C++ зависимость stage1 для worker masks, не часть C99-решателей; guard отсутствующего probe сохраняется.
+- Stage1: N128/256/512, L1/pi, K20, настоящий seq и OMP2/4/8/16, по3 повтора; small и отдельные N512 batches. Один exclusive host,20 reserved physical cores, максимум16 active cores, без32/SMT,8192MB/host,30min. Будущие запуски обязательно привязывать через bsub -m к узлу 4: polus-c4-ib.bmc.hpc.cs.msu.ru. Сохранять affinity policy и проверку реальных worker masks.
+- Results/raw logs/source snapshots и существующие Word/PDF отчёты не менять без отдельной задачи. Исторические 90 измерений C++ не выдавать за проверку производительности C99-исходников. Fixed K по разным N не доказывает сходимость.
+- Ignored архив заменённых модулей/тестов/скриптов: `.a2a/readable-stage1/`. Не восстанавливать прежнюю архитектуру в активный проект без запроса.
