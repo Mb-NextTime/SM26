@@ -64,9 +64,9 @@ static Parameters parse(int argc, char **argv) {
     return p;
 }
 
-static double shape(const Parameters *p, int i, int j, int k) {
-    const double factor = acos(-1.0) / (p->n - 1);
-    return sin(factor * i) * sin(factor * j) * sin(factor * k);
+static double shape(double x, double y, double z, double lx, double ly, double lz) {
+    const double pi = acos(-1.0);
+    return sin(pi * x / lx) * sin(pi * y / ly) * sin(pi * z / lz);
 }
 
 static double seconds(void) {
@@ -84,14 +84,16 @@ static void write_dump(const Parameters *p, const double *field) {
     for (size_t i = 0; i < cells; ++i)
         fprintf(out, "%s%.17g", i ? "," : "", field[i]);
     fprintf(out, "]}\n");
-    const int failed = ferror(out);
-    if (fclose(out) != 0 || failed) fail("cannot write dump");
+    fclose(out);
+}
+
+static void write_error(int step, double t, double error) {
+    printf("step=%d t=%.17g error=%.17g\n", step, t, error);
 }
 
 static void write_result(const Parameters *p, const char *mode, int threads,
                          double elapsed, double final_error, double max_error) {
-    if (!isfinite(elapsed)) fail("nonfinite elapsed time");
-    if (printf("{\"variant\":1,\"mode\":\"%s\",\"n\":%d,"
+    printf("{\"variant\":1,\"mode\":\"%s\",\"n\":%d,"
                "\"intervals\":%d,\"interior\":%d,"
                "\"lengths\":[%.17g,%.17g,%.17g],\"h\":[%.17g,%.17g,%.17g],"
                "\"dt\":%.17g,\"steps\":%d,\"t_final\":%.17g,"
@@ -100,14 +102,12 @@ static void write_result(const Parameters *p, const char *mode, int threads,
                "\"timing_scope\":\"compute; first step included; initialization, analytical errors, dump and I/O excluded\"}\n",
                mode, p->n, p->n - 1, p->n - 2,
                p->lengths[0], p->lengths[1], p->lengths[2], p->h[0], p->h[1], p->h[2],
-               p->dt, p->steps, p->final_time, threads, elapsed, final_error, max_error) < 0
-        || fflush(stdout) != 0) fail("cannot write result");
+               p->dt, p->steps, p->final_time, threads, elapsed, final_error, max_error);
 }
 
 static void usage(const char *executable) {
-    if (printf("Usage: %s [--n N] [--steps K] [--lx L] [--ly L] [--lz L]"
-               " [--dt DT] [--dump PATH] [--help]\n", executable) < 0
-        || fflush(stdout) != 0) fail("cannot write help");
+    printf("Usage: %s [--n N] [--steps K] [--lx L] [--ly L] [--lz L]"
+           " [--dt DT] [--dump PATH] [--help]\n", executable);
 }
 
 #endif
