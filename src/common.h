@@ -17,7 +17,10 @@ typedef struct {
     const char *dump;
 } Parameters;
 
+static void (*failure_handler)(const char *) = NULL;
+
 static void fail(const char *message) {
+    if (failure_handler) failure_handler(message);
     fprintf(stderr, "error: %s\n", message);
     exit(EXIT_FAILURE);
 }
@@ -91,18 +94,26 @@ static void write_error(int step, double t, double error) {
     printf("step=%d t=%.17g error=%.17g\n", step, t, error);
 }
 
-static void write_result(const Parameters *p, const char *mode, int threads,
-                         double elapsed, double final_error, double max_error) {
+static void write_layout_result(const Parameters *p, const char *mode, int threads,
+                                int ranks, const int dims[3], double elapsed,
+                                double final_error, double max_error) {
     printf("{\"variant\":1,\"mode\":\"%s\",\"n\":%d,"
                "\"intervals\":%d,\"interior\":%d,"
                "\"lengths\":[%.17g,%.17g,%.17g],\"h\":[%.17g,%.17g,%.17g],"
                "\"dt\":%.17g,\"steps\":%d,\"t_final\":%.17g,"
-               "\"ranks\":1,\"dims\":[1,1,1],\"threads\":%d,\"time_s\":%.17g,"
+               "\"ranks\":%d,\"dims\":[%d,%d,%d],\"threads\":%d,\"time_s\":%.17g,"
                "\"error_final\":%.17g,\"error_max_time\":%.17g,"
                "\"timing_scope\":\"compute; first step included; initialization, analytical errors, dump and I/O excluded\"}\n",
                mode, p->n, p->n - 1, p->n - 2,
                p->lengths[0], p->lengths[1], p->lengths[2], p->h[0], p->h[1], p->h[2],
-               p->dt, p->steps, p->final_time, threads, elapsed, final_error, max_error);
+               p->dt, p->steps, p->final_time, ranks, dims[0], dims[1], dims[2],
+               threads, elapsed, final_error, max_error);
+}
+
+static inline void write_result(const Parameters *p, const char *mode, int threads,
+                                double elapsed, double final_error, double max_error) {
+    const int dims[3] = {1, 1, 1};
+    write_layout_result(p, mode, threads, 1, dims, elapsed, final_error, max_error);
 }
 
 static void usage(const char *executable) {

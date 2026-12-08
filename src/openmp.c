@@ -10,8 +10,7 @@ static double error(const double* current, const Parameters* p, int step)
         for (int j = 1; j < p->n - 1; ++j)
             for (int k = 1; k < p->n - 1; ++k) {
                 const double value = current[((size_t)i * p->n + j) * p->n + k];
-                const double diff = fabs(value - shape(i * p->h[0], j * p->h[1], k * p->h[2],
-                                                       p->lengths[0], p->lengths[1], p->lengths[2]) * amplitude);
+                const double diff = fabs(value - shape(i * p->h[0], j * p->h[1], k * p->h[2], p->lengths[0], p->lengths[1], p->lengths[2]) * amplitude);
                 if (diff > result)
                     result = diff;
             }
@@ -40,9 +39,8 @@ static void solve(const Parameters* p)
         for (int i = 1; i < n - 1; ++i)
             for (int j = 1; j < n - 1; ++j)
                 for (int k = 1; k < n - 1; ++k)
-                    current[(size_t)i * sx + j * sy + k] =
-                        shape(i * p->h[0], j * p->h[1], k * p->h[2],
-                              p->lengths[0], p->lengths[1], p->lengths[2]);
+                    current[(size_t)i * sx + j * sy + k] = shape(i * p->h[0], j * p->h[1], k * p->h[2],
+                        p->lengths[0], p->lengths[1], p->lengths[2]);
     }
 
     double final_error = error(current, p, 0), max_error = final_error, elapsed = 0;
