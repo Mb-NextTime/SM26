@@ -1,10 +1,11 @@
-# Волновое уравнение, вариант 1 — sequential, OpenMP, pure MPI и MPI+OpenMP
+# Волновое уравнение, вариант 1 — sequential, OpenMP, pure MPI, MPI+OpenMP и MPI+CUDA
 
 Две самостоятельные программы C99: `src/sequential.c` и `src/openmp.c`.
 В каждой явно видны три массива `double`, инициализация, временной цикл,
 вычисление ошибки и измерение времени. Небольшой `src/common.h` содержит
 только параметры, CLI, аналитическую форму и вывод. Pure MPI (этап 2) собирается
-из `src/mpi.c`, MPI+OpenMP (этап 3) — из `src/mpi_openmp.c`. Обычные
+из `src/mpi.c`, MPI+OpenMP (этап 3) — из `src/mpi_openmp.c`, MPI+CUDA (этап 4) —
+из `src/mpi_cuda.cu`. Обычные
 `make all` / `make test` по-прежнему относятся только к sequential/OpenMP.
 Численные тесты используют стандартную библиотеку Python ≥3.6.
 
@@ -56,7 +57,8 @@ make test CC_OMP=/opt/homebrew/opt/llvm/bin/clang
 `LDFLAGS`, `LDLIBS`, `PYTHON` (один executable). После изменения compiler/flags
 нужен `make clean`: Make не отслеживает их значения. Clean удаляет только build.
 Сборка использует C99, POSIX `clock_gettime` (`_POSIX_C_SOURCE=200809L`) и `-lm`;
-на Linux также подключается `-lrt`. C++ для решателей не требуется.
+на Linux также подключается `-lrt`. Этапы 1–3 не требуют C++; этап 4 использует
+`nvcc` и C++.
 CLI: `--n`, `--steps`, `--lx`, `--ly`, `--lz`, `--dt`, `--dump PATH`, `--help`.
 Параметры задаются пользователем в контролируемых запусках: числа читаются напрямую
 через `atoi`/`atof`, без проверки формата строк и переполнения. Используйте корректные
@@ -243,3 +245,77 @@ N512 — отдельные `l1-r1/2/3`, `lpi-r1/2/3`, например
 новый вывод ошибок 0…K получается при запуске обновлённых программ. Для нового
 полного комплекта послойных измерений нужны отдельно разрешённые запуски;
 старые результаты не дополняются вымышленными трассами.
+
+## Этап 4 — MPI+CUDA на Polus
+
+Скрипт `scripts/stage4/polus.sh submit [smoke|cuda|seq|mpi|omp]` готовит
+изолированный снимок в `logs/stage4-*` и только ставит job в LSF, выводя путь и
+job ID. `run` — внутренний режим, отказывающийся работать вне allocation.
+Сборка и запуск выполняются только на вычислительном узле. Используются очередь
+`short`, один эксклюзивный `polus-c4-ib.bmc.hpc.cs.msu.ru` (`-x`), 20 слотов и
+`span[hosts=1]`. Для `smoke` и `cuda` число P100 равно `STAGE4_RANKS` (1 или 2).
+GPU-режим по умолчанию — `exclusive_process`. `STAGE4_GPU_MODE=shared` формирует
+`-gpu 'num=2:mode=shared:j_exclusive=yes'` при двух рангах: `shared` означает
+NVIDIA compute mode `Default`, а `j_exclusive=yes` запрещает LSF выделять эти
+GPU другим заданиям. Эксклюзивность узла (`-x`) сохраняется.
+
+Проверенные команды Polus (`OMPI_MCA_opal_cuda_support=0` отключает поддержку
+CUDA в OpenMPI; MPI обменивается данными через память хоста):
+
+```sh
+OMPI_MCA_opal_cuda_support=0 STAGE4_GPU_MODE=shared STAGE4_RANKS=2 \
+  bash scripts/stage4/polus.sh submit smoke
+OMPI_MCA_opal_cuda_support=0 STAGE4_RANKS=1 STAGE4_N=512 STAGE4_K=20 STAGE4_L=1 \
+  STAGE4_REPEATS=3 STAGE4_RUN_SECONDS=300 bash scripts/stage4/polus.sh submit cuda
+OMPI_MCA_opal_cuda_support=0 STAGE4_GPU_MODE=shared STAGE4_RANKS=2 \
+  STAGE4_N=512 STAGE4_K=20 STAGE4_L=1 STAGE4_REPEATS=3 STAGE4_RUN_SECONDS=300 \
+  bash scripts/stage4/polus.sh submit cuda
+```
+
+Smoke **1651976** прошёл численные проверки на одном и двух MPI-рангах.
+Предыдущий smoke на двух GPU в `exclusive_process` (**1651891**) завершился
+ошибкой инициализации CUDA; её причина не установлена. Пилоты **1651975**
+(одна GPU, `exclusive_process`) и **1651977** (две GPU, `shared` +
+`j_exclusive=yes`) завершили по три повтора N512/K20/L1. Медианы compute /
+полного wall time: 0.166 / 0.980 с и 0.105 / 1.022 с соответственно.
+Это малый пилот, не матрица замеров на почти заполненных GPU.
+
+Для сравнения задавайте одинаковые `STAGE4_N`, `STAGE4_K` и `STAGE4_L` (длина
+каждой оси; официальные кубы `1` и `3.141592653589793`). По умолчанию:
+N=32, K=20, L=1, один повтор и одна GPU на один MPI-процесс. Сопоставьте
+исходный `seq` без MPI/OpenMP (закреплён на одном разрешённом CPU того же узла)
+и `cuda` на 1/2 GPU; `mpi` запускает 20 CPU-процессов с `--map-by core
+--bind-to core` и записывает маски процессов в preflight. `omp` ограничивает
+20 потоков одним логическим CPU на физическое ядро через `taskset` и
+`GOMP_CPU_AFFINITY`, без отдельной проверки масок потоков
+(`STAGE4_MPI_RANKS` / `STAGE4_THREADS`: 1–20). Они не заменяют измерение
+MPI+OpenMP: формулировку «20 процессов и 8 потоков» надо уточнить до выбора
+hybrid allocation, не считать её подтверждённой раскладкой на 20 слотах.
+Не сравнивайте с историческими временами как с замерами этапа 4.
+
+CUDA-сборка: CUDA 10.2, `make cuda ARCH=sm_60 HOST_COMP=mpicc`; по умолчанию
+MPI-режимы загружают `OpenMPI/4.0.0`. В job сначала проверяются инструменты,
+маски CPU и видимость GPU у MPI-процессов, записывается `nvidia-smi`. Скрипт
+не меняет `CUDA_VISIBLE_DEVICES` и не подставляет hostfile/PMI. При необходимости
+`STAGE4_SETUP` — абсолютный путь к файлу настройки среды вместо автоматической
+загрузки модуля; `STAGE4_PYTHON` — Python ≥3.6 для `tests/cuda_checks.py`.
+`MPIEXEC` — один executable (по умолчанию `mpiexec`); `MPIEXEC_FLAGS` —
+слова через пробел без кавычек/экранирования, одинаково для теста и benchmark.
+Для сложных аргументов укажите wrapper в `MPIEXEC`.
+
+Для отдельной near-fill матрицы подберите почти заполняющий GPU размер по
+свободной памяти и пилотным запускам; не начинайте с максимума. Для `seq` только
+три сетки требуют `24·N³` байт, поэтому для больших N задайте `STAGE4_MEM_MB`
+с запасом (по умолчанию 8192; лимиты уточняйте в LSF). Пилоты должны уложиться
+в 3–5 мин на вызов с учётом инициализации и расчёта ошибок:
+`STAGE4_RUN_SECONDS` по умолчанию 180, максимум 300 (затем до 10 с на
+остановку). `STAGE4_WALL_MINUTES` задаёт лимит всего job со сборкой и повторами
+(по умолчанию 10, максимум 30); при необходимости разнесите повторы по jobs.
+
+Сохраняются scheduler `lsf.*`, сборка и preflight (`job.out`/`job.err`), а для
+каждого вызова — `.command`, исходные `.out`/`.err`, `.wall` (полное `real`
+время процесса с launcher, а не вычислительное `time_s` из итогового JSON) и
+`.exit`. Послойные ошибки и JSON остаются в stdout, фазовая диагностика CUDA —
+в stderr. `smoke` сохраняет вывод unittest; сами тесты перехватывают вывод
+решателей и не сохраняют их фазовую диагностику при успехе. Для неё нужен
+отдельный малый `cuda` pilot.

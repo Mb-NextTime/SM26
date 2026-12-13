@@ -19,6 +19,9 @@ static double error(const double* current, const Parameters* p, int step)
 
 static void solve(const Parameters* p)
 {
+#ifdef WAVE_STAGE4_TIMINGS
+    const double init_begin = seconds();
+#endif
     const int n = p->n;
     const size_t sy = (size_t)n, sx = sy * n, cells = sx * n;
     double* previous = calloc(cells, sizeof(double));
@@ -43,7 +46,14 @@ static void solve(const Parameters* p)
                         p->lengths[0], p->lengths[1], p->lengths[2]);
     }
 
+#ifdef WAVE_STAGE4_TIMINGS
+    const double initialization = seconds() - init_begin;
+    double error_begin = seconds();
+#endif
     double final_error = error(current, p, 0), max_error = final_error, elapsed = 0;
+#ifdef WAVE_STAGE4_TIMINGS
+    double analytical_error = seconds() - error_begin;
+#endif
     write_error(0, 0, final_error);
     for (int step = 1; step <= p->steps; ++step) {
         const double begin = seconds();
@@ -65,16 +75,30 @@ static void solve(const Parameters* p)
         current = next;
         next = temporary;
         elapsed += seconds() - begin;
+#ifdef WAVE_STAGE4_TIMINGS
+        error_begin = seconds();
+#endif
         final_error = error(current, p, step);
+#ifdef WAVE_STAGE4_TIMINGS
+        analytical_error += seconds() - error_begin;
+#endif
         if (final_error > max_error)
             max_error = final_error;
         write_error(step, p->dt * step, final_error);
     }
     write_dump(p, current);
     write_result(p, "omp", threads, elapsed, final_error, max_error);
+#ifdef WAVE_STAGE4_TIMINGS
+    const double cleanup_begin = seconds();
+#endif
     free(previous);
     free(current);
     free(next);
+#ifdef WAVE_STAGE4_TIMINGS
+    const double finalization = seconds() - cleanup_begin;
+    write_cpu_timings("omp", 1, "local", elapsed, initialization, finalization,
+                      analytical_error, 0, 0);
+#endif
 }
 
 int main(int argc, char** argv)

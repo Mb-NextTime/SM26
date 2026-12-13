@@ -78,6 +78,18 @@ static double seconds(void) {
     return (double)now.tv_sec + 1e-9 * now.tv_nsec;
 }
 
+#ifdef WAVE_STAGE4_TIMINGS
+static inline void write_cpu_timings(const char *mode, int ranks, const char *aggregation,
+                                     double compute, double init, double cleanup, double error,
+                                     double halo, double error_mpi) {
+    fprintf(stderr, "{\"mode\":\"%s\",\"ranks\":%d,\"timing_aggregation\":\"%s\","
+                    "\"timings\":{\"compute_s\":%.17g,\"initialization_s\":%.17g,"
+                    "\"finalization_s\":%.17g,\"analytical_error_s\":%.17g,"
+                    "\"mpi_halo_s\":%.17g,\"mpi_error_s\":%.17g}}\n",
+            mode, ranks, aggregation, compute, init, cleanup, error, halo, error_mpi);
+}
+#endif
+
 static void write_dump(const Parameters *p, const double *field) {
     if (!p->dump) return;
     FILE *out = fopen(p->dump, "w");

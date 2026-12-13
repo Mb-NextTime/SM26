@@ -2,6 +2,10 @@
 #include <limits.h>
 #include <mpi.h>
 
+#ifdef WAVE_STAGE4_TIMINGS
+enum { initialization, analytical_error, mpi_halo, mpi_error, finalization, phase_count };
+#endif
+
 static void mpi_fail(const char* message)
 {
     int rank;
@@ -37,8 +41,15 @@ static void exchange(double* current, const int local[3], const size_t stride[3]
 
 static double error(const double* current, const Parameters* p, int step,
     const int local[3], const int start[3],
-    const size_t stride[3], MPI_Comm cart)
+    const size_t stride[3], MPI_Comm cart
+#ifdef WAVE_STAGE4_TIMINGS
+    , double timings[phase_count]
+#endif
+)
 {
+#ifdef WAVE_STAGE4_TIMINGS
+    const double begin = seconds();
+#endif
     const double amplitude = cos(p->omega * (p->dt * step));
     double result = 0, global;
     for (int i = 1; i <= local[0]; ++i)
@@ -49,7 +60,15 @@ static double error(const double* current, const Parameters* p, int step,
                 if (diff > result)
                     result = diff;
             }
+#ifdef WAVE_STAGE4_TIMINGS
+    const double mpi_begin = seconds();
+#endif
     MPI_Allreduce(&result, &global, 1, MPI_DOUBLE, MPI_MAX, cart);
+#ifdef WAVE_STAGE4_TIMINGS
+    const double end = seconds();
+    timings[mpi_error] += end - mpi_begin;
+    timings[analytical_error] += end - begin;
+#endif
     return global;
 }
 
@@ -100,6 +119,10 @@ static void dump(const Parameters* p, const double* current, const int local[3],
 
 static void solve(const Parameters* p, int ranks)
 {
+#ifdef WAVE_STAGE4_TIMINGS
+    const double init_begin = seconds();
+    double timings[phase_count] = { 0 };
+#endif
     int dims[3] = { 0, 0, 0 }, periods[3] = { 0, 0, 0 };
     MPI_Dims_create(ranks, 3, dims);
     for (int a = 0; a < 3; ++a)
@@ -138,7 +161,14 @@ static void solve(const Parameters* p, int ranks)
                     (start[1] + j - 1) * p->h[1],
                     (start[2] + k - 1) * p->h[2],
                     p->lengths[0], p->lengths[1], p->lengths[2]);
-    double final_error = error(current, p, 0, local, start, stride, cart);
+#ifdef WAVE_STAGE4_TIMINGS
+    timings[initialization] = seconds() - init_begin;
+#endif
+    double final_error = error(current, p, 0, local, start, stride, cart
+#ifdef WAVE_STAGE4_TIMINGS
+        , timings
+#endif
+    );
     double max_error = final_error, elapsed = 0, maximum_elapsed;
     if (rank == 0)
         write_error(0, 0, final_error);
@@ -146,6 +176,9 @@ static void solve(const Parameters* p, int ranks)
         MPI_Barrier(cart);
         const double begin = seconds();
         exchange(current, local, stride, lower, upper, faces, cart);
+#ifdef WAVE_STAGE4_TIMINGS
+        timings[mpi_halo] += seconds() - begin;
+#endif
         const int first = step == 1;
         for (int i = 1; i <= local[0]; ++i)
             for (int j = 1; j <= local[1]; ++j)
@@ -160,7 +193,11 @@ static void solve(const Parameters* p, int ranks)
         current = next;
         next = temporary;
         elapsed += seconds() - begin;
-        final_error = error(current, p, step, local, start, stride, cart);
+        final_error = error(current, p, step, local, start, stride, cart
+#ifdef WAVE_STAGE4_TIMINGS
+            , timings
+#endif
+        );
         if (final_error > max_error)
             max_error = final_error;
         if (rank == 0)
@@ -170,12 +207,25 @@ static void solve(const Parameters* p, int ranks)
     dump(p, current, local, stride, dims, rank, ranks, cart);
     if (rank == 0)
         write_layout_result(p, "mpi", 1, ranks, dims, maximum_elapsed, final_error, max_error);
+#ifdef WAVE_STAGE4_TIMINGS
+    const double cleanup_begin = seconds();
+#endif
     free(previous);
     free(current);
     free(next);
     for (int a = 0; a < 3; ++a)
         MPI_Type_free(&faces[a]);
     MPI_Comm_free(&cart);
+#ifdef WAVE_STAGE4_TIMINGS
+    timings[finalization] = seconds() - cleanup_begin;
+    double maxima[phase_count];
+    if (MPI_Reduce(timings, maxima, phase_count, MPI_DOUBLE, MPI_MAX, 0, MPI_COMM_WORLD) != MPI_SUCCESS)
+        mpi_fail("cannot reduce Stage4 phase timings");
+    if (rank == 0)
+        write_cpu_timings("mpi", ranks, "rank_max", maximum_elapsed, maxima[initialization],
+                          maxima[finalization], maxima[analytical_error], maxima[mpi_halo],
+                          maxima[mpi_error]);
+#endif
 }
 
 int main(int argc, char** argv)
