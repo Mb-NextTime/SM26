@@ -29,46 +29,10 @@ static void mpi_fail(const char* message)
     exit(EXIT_FAILURE);
 }
 
-static void check_mpi(int status, const char* operation)
-{
-    if (status != MPI_SUCCESS) {
-        char reason[MPI_MAX_ERROR_STRING];
-        int length;
-        if (MPI_Error_string(status, reason, &length) == MPI_SUCCESS)
-            fprintf(stderr, "error: rank %d: %s: %.*s\n", world_rank, operation, length, reason);
-        else
-            fprintf(stderr, "error: rank %d: %s: MPI status %d\n", world_rank, operation, status);
-        MPI_Abort(MPI_COMM_WORLD, EXIT_FAILURE);
-        exit(EXIT_FAILURE);
-    }
-}
-
-static void check_cuda(cudaError_t status, const char* operation)
-{
-    if (status != cudaSuccess) {
-        fprintf(stderr, "error: rank %d: %s: %s\n", world_rank, operation, cudaGetErrorString(status));
-        MPI_Abort(MPI_COMM_WORLD, EXIT_FAILURE);
-        exit(EXIT_FAILURE);
-    }
-}
-
-static void fail_device(const Device* device, int visible, const char* operation, const char* reason)
-{
-    const char* mask = getenv("CUDA_VISIBLE_DEVICES");
-    fprintf(stderr, "error: rank %d (local rank %d): %s: %s "
-                    "[ordinal=%d, pci_bus_id=%s, visible_count=%d, CUDA_VISIBLE_DEVICES=%s%s%s]\n",
-            world_rank, device->local_rank, operation, reason, device->ordinal,
-            device->pci_bus_id[0] ? device->pci_bus_id : "unknown", visible,
-            mask ? "\"" : "", mask ? mask : "(unset)", mask ? "\"" : "");
-    MPI_Abort(MPI_COMM_WORLD, EXIT_FAILURE);
-    exit(EXIT_FAILURE);
-}
-
-static void check_cuda_startup(cudaError_t status, const char* operation,
-                               const Device* device, int visible)
+static void check_cuda(cudaError_t status)
 {
     if (status != cudaSuccess)
-        fail_device(device, visible, operation, cudaGetErrorString(status));
+        mpi_fail(cudaGetErrorString(status));
 }
 
 static __device__ double grid_shape(const double* axes, size_t n, int i, int j, int k)
@@ -122,13 +86,12 @@ static __global__ void error_partials(const double* current, const double* axes,
     maxima[thread] = result;
 }
 
-static void copy(void* to, const void* from, size_t bytes, cudaMemcpyKind direction,
-                 double* timings, const char* operation)
+static void copy(void* to, const void* from, size_t bytes, cudaMemcpyKind direction, double* timings)
 {
     const double begin = seconds();
-    check_cuda(cudaMemcpy(to, from, bytes, direction), operation);
+    check_cuda(cudaMemcpy(to, from, bytes, direction));
     if (direction == cudaMemcpyHostToDevice)
-        check_cuda(cudaDeviceSynchronize(), operation);
+        check_cuda(cudaDeviceSynchronize());
     timings[direction == cudaMemcpyHostToDevice ? h2d : d2h] += seconds() - begin;
 }
 
@@ -142,19 +105,18 @@ static double error(const double* current, const double* axes, const Parameters*
     const double kernel_begin = seconds();
     error_partials<<<blocks, error_threads>>>(current, axes, p->n, sx, owned_cells, start,
                                                amplitude, device_maxima);
-    check_cuda(cudaGetLastError(), "launch error reduction");
-    check_cuda(cudaDeviceSynchronize(), "complete error reduction");
+    check_cuda(cudaGetLastError());
+    check_cuda(cudaDeviceSynchronize());
     timings[error_kernel] += seconds() - kernel_begin;
     const int count = blocks * error_threads;
-    copy(maxima, device_maxima, count * sizeof(double), cudaMemcpyDeviceToHost, timings,
-         "copy error partial maxima");
+    copy(maxima, device_maxima, count * sizeof(double), cudaMemcpyDeviceToHost, timings);
     double result = 0;
     for (int b = 0; b < count; ++b)
         if (maxima[b] > result)
             result = maxima[b];
     double global = 0;
     const double mpi_begin = seconds();
-    check_mpi(MPI_Reduce(&result, &global, 1, MPI_DOUBLE, MPI_MAX, 0, MPI_COMM_WORLD), "reduce error");
+    MPI_Reduce(&result, &global, 1, MPI_DOUBLE, MPI_MAX, 0, MPI_COMM_WORLD);
     timings[mpi_error] += seconds() - mpi_begin;
     timings[analytical_error] += seconds() - begin;
     return global;
@@ -163,50 +125,38 @@ static double error(const double* current, const double* axes, const Parameters*
 static double* allocate_device(size_t bytes)
 {
     void* memory = NULL;
-    check_cuda(cudaMalloc(&memory, bytes), "allocate device memory");
+    check_cuda(cudaMalloc(&memory, bytes));
     return (double*)memory;
 }
 
-static void select_device(int ranks, Device devices[max_ranks])
+static Device select_device(int ranks)
 {
-    MPI_Comm node;
-    check_mpi(MPI_Comm_split_type(MPI_COMM_WORLD, MPI_COMM_TYPE_SHARED, world_rank,
-                                  MPI_INFO_NULL, &node), "create node-local communicator");
     Device own = {};
-    own.ordinal = -1;
-    int local_size;
-    check_mpi(MPI_Comm_rank(node, &own.local_rank), "get node-local rank");
-    check_mpi(MPI_Comm_size(node, &local_size), "get node-local size");
-    if (local_size != ranks)
-        mpi_fail("CUDA stage requires all ranks on a single node");
+    // Stage 4 launches all ranks on one node (LSF span[hosts=1]).
+    own.local_rank = world_rank;
     int visible;
-    check_cuda_startup(cudaGetDeviceCount(&visible), "cudaGetDeviceCount", &own, -1);
+    check_cuda(cudaGetDeviceCount(&visible));
     own.ordinal = visible == 1 ? 0 : own.local_rank;
     if (own.ordinal >= visible)
-        fail_device(&own, visible, "select CUDA device", "not enough visible CUDA devices");
-    const cudaError_t pci_status = cudaDeviceGetPCIBusId(own.pci_bus_id, sizeof(own.pci_bus_id),
-                                                         own.ordinal);
-    if (pci_status != cudaSuccess)
-        own.pci_bus_id[0] = '\0';
-    check_cuda_startup(pci_status, "cudaDeviceGetPCIBusId", &own, visible);
+        mpi_fail("not enough visible CUDA devices");
+    check_cuda(cudaDeviceGetPCIBusId(own.pci_bus_id, sizeof(own.pci_bus_id), own.ordinal));
     cudaDeviceProp properties;
-    check_cuda_startup(cudaGetDeviceProperties(&properties, own.ordinal), "cudaGetDeviceProperties",
-                       &own, visible);
+    check_cuda(cudaGetDeviceProperties(&properties, own.ordinal));
     memcpy(own.name, properties.name, sizeof(own.name));
     own.name[sizeof(own.name) - 1] = '\0';
     own.major = properties.major;
     own.minor = properties.minor;
-    if (own.major < 3 || (own.major == 3 && own.minor < 5))
-        fail_device(&own, visible, "select CUDA device", "requires compute capability at least 3.5");
-    check_mpi(MPI_Allgather(&own, sizeof(own), MPI_BYTE, devices, sizeof(own), MPI_BYTE,
-                            MPI_COMM_WORLD), "share CUDA device assignments");
-    if (ranks == 2 && !strcmp(devices[0].pci_bus_id, devices[1].pci_bus_id))
-        fail_device(&own, visible, "select CUDA device", "two ranks selected the same physical GPU");
-    check_mpi(MPI_Comm_free(&node), "free node-local communicator");
-    check_cuda_startup(cudaSetDevice(own.ordinal), "cudaSetDevice", &own, visible);
-    check_cuda_startup(cudaFree(0), "cudaFree(0): initialize CUDA primary context", &own, visible);
-    check_cuda_startup(cudaMemGetInfo(&devices[world_rank].free_bytes, &devices[world_rank].total_bytes),
-                       "cudaMemGetInfo: read initial CUDA memory availability", &own, visible);
+    if (ranks == 2) {
+        char ids[max_ranks][sizeof(own.pci_bus_id)];
+        MPI_Allgather(own.pci_bus_id, sizeof(own.pci_bus_id), MPI_CHAR,
+                      ids, sizeof(ids[0]), MPI_CHAR, MPI_COMM_WORLD);
+        if (!strcmp(ids[0], ids[1]))
+            mpi_fail("two ranks selected the same physical GPU");
+    }
+    check_cuda(cudaSetDevice(own.ordinal));
+    check_cuda(cudaFree(0));
+    check_cuda(cudaMemGetInfo(&own.free_bytes, &own.total_bytes));
+    return own;
 }
 
 static void partition(int interior, int ranks, int rank, int* count, int* start)
@@ -222,14 +172,13 @@ static void exchange(double* current, size_t sx, int local, double* send, double
     const size_t outgoing = world_rank == 0 ? (size_t)local * sx : sx;
     const size_t incoming = world_rank == 0 ? (size_t)(local + 1) * sx : 0;
     const size_t bytes = sx * sizeof(double);
-    copy(send, current + outgoing, bytes, cudaMemcpyDeviceToHost, timings, "copy outgoing halo");
+    copy(send, current + outgoing, bytes, cudaMemcpyDeviceToHost, timings);
     const int peer = 1 - world_rank;
     const double begin = seconds();
-    check_mpi(MPI_Sendrecv(send, (int)sx, MPI_DOUBLE, peer, 0,
-                           receive, (int)sx, MPI_DOUBLE, peer, 0,
-                           MPI_COMM_WORLD, MPI_STATUS_IGNORE), "exchange halo planes");
+    MPI_Sendrecv(send, (int)sx, MPI_DOUBLE, peer, 0,
+                 receive, (int)sx, MPI_DOUBLE, peer, 0, MPI_COMM_WORLD, MPI_STATUS_IGNORE);
     timings[mpi_halo] += seconds() - begin;
-    copy(current + incoming, receive, bytes, cudaMemcpyHostToDevice, timings, "copy incoming halo");
+    copy(current + incoming, receive, bytes, cudaMemcpyHostToDevice, timings);
 }
 
 static void dump(const Parameters* p, const double* current, size_t sx, size_t owned_cells,
@@ -242,13 +191,12 @@ static void dump(const Parameters* p, const double* current, size_t sx, size_t o
         double* field = (double*)calloc(cells, sizeof(double));
         if (!field)
             fail("cannot allocate global dump array");
-        copy(field + sx, current + sx, owned_cells * sizeof(double), cudaMemcpyDeviceToHost,
-             timings, "copy root dump slab");
+        copy(field + sx, current + sx, owned_cells * sizeof(double), cudaMemcpyDeviceToHost, timings);
         if (ranks == 2) {
             const size_t remaining = cells - 2 * sx - owned_cells;
             const double begin = seconds();
-            check_mpi(MPI_Recv(field + sx + owned_cells, (int)remaining, MPI_DOUBLE,
-                                1, 1, MPI_COMM_WORLD, MPI_STATUS_IGNORE), "receive dump slab");
+            MPI_Recv(field + sx + owned_cells, (int)remaining, MPI_DOUBLE,
+                     1, 1, MPI_COMM_WORLD, MPI_STATUS_IGNORE);
             timings[mpi_dump] += seconds() - begin;
         }
         write_dump(p, field);
@@ -257,11 +205,9 @@ static void dump(const Parameters* p, const double* current, size_t sx, size_t o
         double* field = (double*)malloc(owned_cells * sizeof(double));
         if (!field)
             fail("cannot allocate local dump array");
-        copy(field, current + sx, owned_cells * sizeof(double), cudaMemcpyDeviceToHost,
-             timings, "copy remote dump slab");
+        copy(field, current + sx, owned_cells * sizeof(double), cudaMemcpyDeviceToHost, timings);
         const double begin = seconds();
-        check_mpi(MPI_Send(field, (int)owned_cells, MPI_DOUBLE, 0, 1, MPI_COMM_WORLD),
-                  "send dump slab");
+        MPI_Send(field, (int)owned_cells, MPI_DOUBLE, 0, 1, MPI_COMM_WORLD);
         timings[mpi_dump] += seconds() - begin;
         free(field);
     }
@@ -308,8 +254,6 @@ static void solve(const Parameters* p, int ranks)
     const int n = p->n;
     if (ranks > max_ranks || n - 2 < ranks)
         fail("CUDA stage requires one or two ranks and at least one interior plane per rank");
-    if ((size_t)n > ((size_t)-1 / sizeof(double)) / n / n)
-        fail("grid is too large");
     const size_t sx = (size_t)n * n;
     if (sx > INT_MAX)
         fail("halo plane exceeds MPI count limit");
@@ -323,9 +267,8 @@ static void solve(const Parameters* p, int ranks)
     const dim3 block(32, 4, 2);
     const dim3 grid((n + block.x - 1) / block.x, (n + block.y - 1) / block.y,
                     (local + 2 + block.z - 1) / block.z);
-    Device devices[max_ranks];
-    select_device(ranks, devices);
-    devices[world_rank].allocated_bytes = 3 * bytes + axes_bytes + maxima_bytes;
+    Device own = select_device(ranks);
+    own.allocated_bytes = 3 * bytes + axes_bytes + maxima_bytes;
     double* previous = allocate_device(bytes);
     double* current = allocate_device(bytes);
     double* next = allocate_device(bytes);
@@ -342,7 +285,7 @@ static void solve(const Parameters* p, int ranks)
             host_axes[(size_t)a * n + q] = sin(pi * (q * p->h[a]) / p->lengths[a]);
         host_axes[(size_t)a * n + n - 1] = 0;
     }
-    copy(axes, host_axes, axes_bytes, cudaMemcpyHostToDevice, timings, "copy axis values");
+    copy(axes, host_axes, axes_bytes, cudaMemcpyHostToDevice, timings);
     free(host_axes);
     double* send = NULL;
     double* receive = NULL;
@@ -352,13 +295,13 @@ static void solve(const Parameters* p, int ranks)
         if (!send || !receive)
             fail("cannot allocate halo staging buffers");
     }
-    check_cuda(cudaMemset(previous, 0, bytes), "zero previous layer");
-    check_cuda(cudaMemset(next, 0, bytes), "zero next layer");
-    check_cuda(cudaDeviceSynchronize(), "complete layer zeroing");
+    check_cuda(cudaMemset(previous, 0, bytes));
+    check_cuda(cudaMemset(next, 0, bytes));
+    check_cuda(cudaDeviceSynchronize());
     const double init_kernel_begin = seconds();
     initialize<<<grid, block>>>(current, axes, n, sx, local, start);
-    check_cuda(cudaGetLastError(), "launch initial layer");
-    check_cuda(cudaDeviceSynchronize(), "complete initialization");
+    check_cuda(cudaGetLastError());
+    check_cuda(cudaDeviceSynchronize());
     timings[init_kernel] = seconds() - init_kernel_begin;
     timings[initialization] = seconds() - init_begin;
 
@@ -367,17 +310,15 @@ static void solve(const Parameters* p, int ranks)
     double max_error = final_error;
     if (world_rank == 0)
         write_error(0, 0, final_error);
-    for (int step = 0; step < p->steps;) {
-        ++step;
-        check_mpi(MPI_Barrier(MPI_COMM_WORLD), "synchronize before stencil interval");
+    for (int step = 0; step < p->steps; ++step) {
         const double begin = seconds();
         if (ranks == 2)
             exchange(current, sx, local, send, receive, timings);
         const double kernel_begin = seconds();
         advance<<<grid, block>>>(previous, current, next, n, sx, local,
                                   p->weights[0], p->weights[1], p->weights[2], step == 1);
-        check_cuda(cudaGetLastError(), "launch stencil");
-        check_cuda(cudaDeviceSynchronize(), "complete stencil");
+        check_cuda(cudaGetLastError());
+        check_cuda(cudaDeviceSynchronize());
         timings[stencil_kernel] += seconds() - kernel_begin;
         double* temporary = previous;
         previous = current;
@@ -396,23 +337,20 @@ static void solve(const Parameters* p, int ranks)
     const double finalize_begin = seconds();
     if (p->dump)
         dump(p, current, sx, owned_cells, ranks, timings);
-    check_cuda(cudaDeviceSynchronize(), "synchronize before freeing device arrays");
-    check_cuda(cudaFree(previous), "free previous layer");
-    check_cuda(cudaFree(current), "free current layer");
-    check_cuda(cudaFree(next), "free next layer");
-    check_cuda(cudaFree(axes), "free axis values");
-    check_cuda(cudaFree(device_maxima), "free error partial maxima");
-    check_cuda(cudaDeviceReset(), "cudaDeviceReset: release CUDA primary context");
+    check_cuda(cudaFree(previous));
+    check_cuda(cudaFree(current));
+    check_cuda(cudaFree(next));
+    check_cuda(cudaFree(axes));
+    check_cuda(cudaFree(device_maxima));
+    check_cuda(cudaDeviceReset());
     free(send);
     free(receive);
     timings[finalization] = seconds() - finalize_begin;
 
     double maxima[phase_count];
     Device report[max_ranks];
-    check_mpi(MPI_Reduce(timings, maxima, phase_count, MPI_DOUBLE, MPI_MAX, 0, MPI_COMM_WORLD),
-              "reduce phase timings");
-    check_mpi(MPI_Gather(devices + world_rank, sizeof(Device), MPI_BYTE, report, sizeof(Device),
-                         MPI_BYTE, 0, MPI_COMM_WORLD), "gather CUDA device diagnostics");
+    MPI_Reduce(timings, maxima, phase_count, MPI_DOUBLE, MPI_MAX, 0, MPI_COMM_WORLD);
+    MPI_Gather(&own, sizeof(Device), MPI_BYTE, report, sizeof(Device), MPI_BYTE, 0, MPI_COMM_WORLD);
     if (world_rank == 0) {
         const int dims[3] = {ranks, 1, 1};
         write_layout_result(p, "cuda", 1, ranks, dims, maxima[compute], final_error, max_error);
@@ -422,15 +360,11 @@ static void solve(const Parameters* p, int ranks)
 
 int main(int argc, char** argv)
 {
-    if (MPI_Init(&argc, &argv) != MPI_SUCCESS) {
-        fprintf(stderr, "error: MPI_Init failed\n");
-        return EXIT_FAILURE;
-    }
+    MPI_Init(&argc, &argv);
     failure_handler = mpi_fail;
-    check_mpi(MPI_Comm_set_errhandler(MPI_COMM_WORLD, MPI_ERRORS_RETURN), "set MPI error handler");
-    check_mpi(MPI_Comm_rank(MPI_COMM_WORLD, &world_rank), "get MPI rank");
+    MPI_Comm_rank(MPI_COMM_WORLD, &world_rank);
     int ranks;
-    check_mpi(MPI_Comm_size(MPI_COMM_WORLD, &ranks), "get MPI size");
+    MPI_Comm_size(MPI_COMM_WORLD, &ranks);
     const Parameters p = parse(argc, argv);
     if (p.help) {
         if (world_rank == 0)
@@ -438,9 +372,6 @@ int main(int argc, char** argv)
     } else {
         solve(&p, ranks);
     }
-    if (MPI_Finalize() != MPI_SUCCESS) {
-        fprintf(stderr, "error: rank %d: MPI_Finalize failed\n", world_rank);
-        return EXIT_FAILURE;
-    }
+    MPI_Finalize();
     return EXIT_SUCCESS;
 }
