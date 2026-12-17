@@ -310,7 +310,8 @@ static void solve(const Parameters* p, int ranks)
     double max_error = final_error;
     if (world_rank == 0)
         write_error(0, 0, final_error);
-    for (int step = 0; step < p->steps; ++step) {
+    for (int step = 1; step <= p->steps; ++step) {
+        MPI_Barrier(MPI_COMM_WORLD);
         const double begin = seconds();
         if (ranks == 2)
             exchange(current, sx, local, send, receive, timings);
