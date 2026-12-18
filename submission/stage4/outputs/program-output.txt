@@ -1,0 +1,491 @@
+# Polus stage4 benchmark; 66 measured runs: 22 configurations x 3 repeats (calibration and smoke excluded).
+# Original: 54 runs (18 configurations; seq, omp, mpi, cuda) from results/stage4/full-nearfill/raw/.
+# Supplemental: 12 hybrid runs (4 configurations) from results/stage4/hybrid20x2/raw/.
+# Hybrid: 20 MPI ranks x 2 OpenMP threads per rank = p=40 logical CPUs on 20 physical cores (SMT2).
+# The hybrid benchmark used a separately instrumented build from each job's work/src snapshot.
+# Its stderr phase JSON is not emitted by the bundled hybrid solver.
+# CUDA measurements precede the simplifications in the supplied src/mpi_cuda.cu.
+# Corrected CUDA smoke job 1665236 passed after simplification; it is not a benchmark repeat.
+# Each run: stdout (.out), phase JSON (.err), wall and CPU times in seconds (.wall).
+# Supplemental command metadata comes from .command; rank.sh was the benchmark launcher wrapper.
+# job=1652073 N=1088 L=1 K=1 repeat=1 backend=cuda ranks=2 threads=1 source=1652073/cuda-r1.out
+step=0 t=0 error=0
+step=1 t=0.00042491280161150011 error=6.6979755075635694e-13
+{"variant":1,"mode":"cuda","n":1088,"intervals":1087,"interior":1086,"lengths":[1,1,1],"h":[0.00091996320147194111,0.00091996320147194111,0.00091996320147194111],"dt":0.00042491280161150011,"steps":1,"t_final":0.00042491280161150011,"ranks":2,"dims":[2,1,1],"threads":1,"time_s":0.040069732815027237,"error_final":6.6979755075635694e-13,"error_max_time":6.6979755075635694e-13,"timing_scope":"compute; first step included; initialization, analytical errors, dump and I/O excluded"}
+{"mode":"cuda","ranks":2,"timing_aggregation":"rank_max","timings":{"compute_s":0.040069732815027237,"initialization_s":0.31391590461134911,"finalization_s":0.12581343948841095,"analytical_error_s":0.23101749829947948,"h2d_s":0.0015571098774671555,"d2h_s":0.0022878628224134445,"mpi_halo_s":0.0024288669228553772,"mpi_error_s":0.11544401198625565,"mpi_dump_s":0,"init_kernel_s":0.011450473219156265,"stencil_kernel_s":0.033965799957513809,"error_kernel_s":0.11870690621435642},"devices":[{"rank":0,"local_rank":0,"ordinal":0,"name":"Tesla P100-SXM2-16GB","pci_bus_id":"0002:01:00.0","compute_capability":"6.0","free_before_alloc_bytes":16530145280,"total_bytes":17071734784,"allocated_bytes":15483528704},{"rank":1,"local_rank":1,"ordinal":1,"name":"Tesla P100-SXM2-16GB","pci_bus_id":"0006:01:00.0","compute_capability":"6.0","free_before_alloc_bytes":16795435008,"total_bytes":17071734784,"allocated_bytes":15483528704}]}
+real 1.069 user 0.713 sys 0.687
+# job=1652073 N=1088 L=1 K=1 repeat=2 backend=cuda ranks=2 threads=1 source=1652073/cuda-r2.out
+step=0 t=0 error=0
+step=1 t=0.00042491280161150011 error=6.6979755075635694e-13
+{"variant":1,"mode":"cuda","n":1088,"intervals":1087,"interior":1086,"lengths":[1,1,1],"h":[0.00091996320147194111,0.00091996320147194111,0.00091996320147194111],"dt":0.00042491280161150011,"steps":1,"t_final":0.00042491280161150011,"ranks":2,"dims":[2,1,1],"threads":1,"time_s":0.040053818374872208,"error_final":6.6979755075635694e-13,"error_max_time":6.6979755075635694e-13,"timing_scope":"compute; first step included; initialization, analytical errors, dump and I/O excluded"}
+{"mode":"cuda","ranks":2,"timing_aggregation":"rank_max","timings":{"compute_s":0.040053818374872208,"initialization_s":0.30670781247317791,"finalization_s":0.12622642703354359,"analytical_error_s":0.23019955493509769,"h2d_s":0.0015481710433959961,"d2h_s":0.0022939257323741913,"mpi_halo_s":0.0024774949997663498,"mpi_error_s":0.11491779051721096,"mpi_dump_s":0,"init_kernel_s":0.011447962373495102,"stencil_kernel_s":0.033953914418816566,"error_kernel_s":0.11863935925066471},"devices":[{"rank":0,"local_rank":0,"ordinal":0,"name":"Tesla P100-SXM2-16GB","pci_bus_id":"0002:01:00.0","compute_capability":"6.0","free_before_alloc_bytes":16530145280,"total_bytes":17071734784,"allocated_bytes":15483528704},{"rank":1,"local_rank":1,"ordinal":1,"name":"Tesla P100-SXM2-16GB","pci_bus_id":"0006:01:00.0","compute_capability":"6.0","free_before_alloc_bytes":16795435008,"total_bytes":17071734784,"allocated_bytes":15483528704}]}
+real 1.066 user 0.751 sys 0.643
+# job=1652073 N=1088 L=1 K=1 repeat=3 backend=cuda ranks=2 threads=1 source=1652073/cuda-r3.out
+step=0 t=0 error=0
+step=1 t=0.00042491280161150011 error=6.6979755075635694e-13
+{"variant":1,"mode":"cuda","n":1088,"intervals":1087,"interior":1086,"lengths":[1,1,1],"h":[0.00091996320147194111,0.00091996320147194111,0.00091996320147194111],"dt":0.00042491280161150011,"steps":1,"t_final":0.00042491280161150011,"ranks":2,"dims":[2,1,1],"threads":1,"time_s":0.040092483162879944,"error_final":6.6979755075635694e-13,"error_max_time":6.6979755075635694e-13,"timing_scope":"compute; first step included; initialization, analytical errors, dump and I/O excluded"}
+{"mode":"cuda","ranks":2,"timing_aggregation":"rank_max","timings":{"compute_s":0.040092483162879944,"initialization_s":0.30634654872119427,"finalization_s":0.12667947076261044,"analytical_error_s":0.23020793870091438,"h2d_s":0.0015924181789159775,"d2h_s":0.0022911000996828079,"mpi_halo_s":0.0024375002831220627,"mpi_error_s":0.11484205536544323,"mpi_dump_s":0,"init_kernel_s":0.011448964476585388,"stencil_kernel_s":0.033957086503505707,"error_kernel_s":0.11851521953940392},"devices":[{"rank":0,"local_rank":0,"ordinal":0,"name":"Tesla P100-SXM2-16GB","pci_bus_id":"0002:01:00.0","compute_capability":"6.0","free_before_alloc_bytes":16530145280,"total_bytes":17071734784,"allocated_bytes":15483528704},{"rank":1,"local_rank":1,"ordinal":1,"name":"Tesla P100-SXM2-16GB","pci_bus_id":"0006:01:00.0","compute_capability":"6.0","free_before_alloc_bytes":16795435008,"total_bytes":17071734784,"allocated_bytes":15483528704}]}
+real 1.126 user 0.836 sys 0.549
+# job=1652074 N=1088 L=3.141592653589793 K=1 repeat=1 backend=cuda ranks=2 threads=1 source=1652074/cuda-r1.out
+step=0 t=0 error=0
+step=1 t=0.001334902935958946 error=6.6979755075635694e-13
+{"variant":1,"mode":"cuda","n":1088,"intervals":1087,"interior":1086,"lengths":[3.1415926535897931,3.1415926535897931,3.1415926535897931],"h":[0.0028901496353171971,0.0028901496353171971,0.0028901496353171971],"dt":0.001334902935958946,"steps":1,"t_final":0.001334902935958946,"ranks":2,"dims":[2,1,1],"threads":1,"time_s":0.040098292753100395,"error_final":6.6979755075635694e-13,"error_max_time":6.6979755075635694e-13,"timing_scope":"compute; first step included; initialization, analytical errors, dump and I/O excluded"}
+{"mode":"cuda","ranks":2,"timing_aggregation":"rank_max","timings":{"compute_s":0.040098292753100395,"initialization_s":0.31149601005017757,"finalization_s":0.12618760019540787,"analytical_error_s":0.23032829351723194,"h2d_s":0.0016127340495586395,"d2h_s":0.002331707626581192,"mpi_halo_s":0.0023743733763694763,"mpi_error_s":0.11469697020947933,"mpi_dump_s":0,"init_kernel_s":0.011445499956607819,"stencil_kernel_s":0.0339517742395401,"error_kernel_s":0.11820297874510288},"devices":[{"rank":0,"local_rank":0,"ordinal":0,"name":"Tesla P100-SXM2-16GB","pci_bus_id":"0002:01:00.0","compute_capability":"6.0","free_before_alloc_bytes":16530145280,"total_bytes":17071734784,"allocated_bytes":15483528704},{"rank":1,"local_rank":1,"ordinal":1,"name":"Tesla P100-SXM2-16GB","pci_bus_id":"0006:01:00.0","compute_capability":"6.0","free_before_alloc_bytes":16795435008,"total_bytes":17071734784,"allocated_bytes":15483528704}]}
+real 1.065 user 0.846 sys 0.545
+# job=1652074 N=1088 L=3.141592653589793 K=1 repeat=2 backend=cuda ranks=2 threads=1 source=1652074/cuda-r2.out
+step=0 t=0 error=0
+step=1 t=0.001334902935958946 error=6.6979755075635694e-13
+{"variant":1,"mode":"cuda","n":1088,"intervals":1087,"interior":1086,"lengths":[3.1415926535897931,3.1415926535897931,3.1415926535897931],"h":[0.0028901496353171971,0.0028901496353171971,0.0028901496353171971],"dt":0.001334902935958946,"steps":1,"t_final":0.001334902935958946,"ranks":2,"dims":[2,1,1],"threads":1,"time_s":0.039999574422836304,"error_final":6.6979755075635694e-13,"error_max_time":6.6979755075635694e-13,"timing_scope":"compute; first step included; initialization, analytical errors, dump and I/O excluded"}
+{"mode":"cuda","ranks":2,"timing_aggregation":"rank_max","timings":{"compute_s":0.039999574422836304,"initialization_s":0.30728688277304173,"finalization_s":0.12577259540557861,"analytical_error_s":0.22982241399586201,"h2d_s":0.0015310905873775482,"d2h_s":0.0022453255951404572,"mpi_halo_s":0.0024974290281534195,"mpi_error_s":0.1144972238689661,"mpi_dump_s":0,"init_kernel_s":0.011419996619224548,"stencil_kernel_s":0.033934609964489937,"error_kernel_s":0.11816567927598953},"devices":[{"rank":0,"local_rank":0,"ordinal":0,"name":"Tesla P100-SXM2-16GB","pci_bus_id":"0002:01:00.0","compute_capability":"6.0","free_before_alloc_bytes":16530145280,"total_bytes":17071734784,"allocated_bytes":15483528704},{"rank":1,"local_rank":1,"ordinal":1,"name":"Tesla P100-SXM2-16GB","pci_bus_id":"0006:01:00.0","compute_capability":"6.0","free_before_alloc_bytes":16795435008,"total_bytes":17071734784,"allocated_bytes":15483528704}]}
+real 1.067 user 0.837 sys 0.555
+# job=1652074 N=1088 L=3.141592653589793 K=1 repeat=3 backend=cuda ranks=2 threads=1 source=1652074/cuda-r3.out
+step=0 t=0 error=0
+step=1 t=0.001334902935958946 error=6.6979755075635694e-13
+{"variant":1,"mode":"cuda","n":1088,"intervals":1087,"interior":1086,"lengths":[3.1415926535897931,3.1415926535897931,3.1415926535897931],"h":[0.0028901496353171971,0.0028901496353171971,0.0028901496353171971],"dt":0.001334902935958946,"steps":1,"t_final":0.001334902935958946,"ranks":2,"dims":[2,1,1],"threads":1,"time_s":0.040014630183577538,"error_final":6.6979755075635694e-13,"error_max_time":6.6979755075635694e-13,"timing_scope":"compute; first step included; initialization, analytical errors, dump and I/O excluded"}
+{"mode":"cuda","ranks":2,"timing_aggregation":"rank_max","timings":{"compute_s":0.040014630183577538,"initialization_s":0.30741452239453793,"finalization_s":0.12684063985943794,"analytical_error_s":0.22933905385434628,"h2d_s":0.0015629269182682037,"d2h_s":0.0022378899157047272,"mpi_halo_s":0.0024790335446596146,"mpi_error_s":0.11399639584124088,"mpi_dump_s":0,"init_kernel_s":0.011421067640185356,"stencil_kernel_s":0.033939598128199577,"error_kernel_s":0.11819939501583576},"devices":[{"rank":0,"local_rank":0,"ordinal":0,"name":"Tesla P100-SXM2-16GB","pci_bus_id":"0002:01:00.0","compute_capability":"6.0","free_before_alloc_bytes":16530145280,"total_bytes":17071734784,"allocated_bytes":15483528704},{"rank":1,"local_rank":1,"ordinal":1,"name":"Tesla P100-SXM2-16GB","pci_bus_id":"0006:01:00.0","compute_capability":"6.0","free_before_alloc_bytes":16795435008,"total_bytes":17071734784,"allocated_bytes":15483528704}]}
+real 1.060 user 0.711 sys 0.679
+# job=1652075 N=1088 L=1 K=1 repeat=1 backend=mpi ranks=20 threads=1 source=1652075/mpi-r1.out
+step=0 t=0 error=0
+step=1 t=0.00042491280161150011 error=6.6980465390100668e-13
+{"variant":1,"mode":"mpi","n":1088,"intervals":1087,"interior":1086,"lengths":[1,1,1],"h":[0.00091996320147194111,0.00091996320147194111,0.00091996320147194111],"dt":0.00042491280161150011,"steps":1,"t_final":0.00042491280161150011,"ranks":20,"dims":[5,2,2],"threads":1,"time_s":0.58036815002560616,"error_final":6.6980465390100668e-13,"error_max_time":6.6980465390100668e-13,"timing_scope":"compute; first step included; initialization, analytical errors, dump and I/O excluded"}
+{"mode":"mpi","ranks":20,"timing_aggregation":"rank_max","timings":{"compute_s":0.58036815002560616,"initialization_s":5.0662829931825399,"finalization_s":0.27277906611561775,"analytical_error_s":10.79093031398952,"mpi_halo_s":0.041056238114833832,"mpi_error_s":3.8429061993956566}}
+real 16.177 user 296.488 sys 16.180
+# job=1652075 N=1088 L=1 K=1 repeat=2 backend=mpi ranks=20 threads=1 source=1652075/mpi-r2.out
+step=0 t=0 error=0
+step=1 t=0.00042491280161150011 error=6.6980465390100668e-13
+{"variant":1,"mode":"mpi","n":1088,"intervals":1087,"interior":1086,"lengths":[1,1,1],"h":[0.00091996320147194111,0.00091996320147194111,0.00091996320147194111],"dt":0.00042491280161150011,"steps":1,"t_final":0.00042491280161150011,"ranks":20,"dims":[5,2,2],"threads":1,"time_s":0.58171491697430611,"error_final":6.6980465390100668e-13,"error_max_time":6.6980465390100668e-13,"timing_scope":"compute; first step included; initialization, analytical errors, dump and I/O excluded"}
+{"mode":"mpi","ranks":20,"timing_aggregation":"rank_max","timings":{"compute_s":0.58171491697430611,"initialization_s":5.0286373347043991,"finalization_s":0.27484008483588696,"analytical_error_s":10.789074392989278,"mpi_halo_s":0.041156873106956482,"mpi_error_s":3.8376650288701057}}
+real 16.176 user 296.765 sys 16.090
+# job=1652075 N=1088 L=1 K=1 repeat=3 backend=mpi ranks=20 threads=1 source=1652075/mpi-r3.out
+step=0 t=0 error=0
+step=1 t=0.00042491280161150011 error=6.6980465390100668e-13
+{"variant":1,"mode":"mpi","n":1088,"intervals":1087,"interior":1086,"lengths":[1,1,1],"h":[0.00091996320147194111,0.00091996320147194111,0.00091996320147194111],"dt":0.00042491280161150011,"steps":1,"t_final":0.00042491280161150011,"ranks":20,"dims":[5,2,2],"threads":1,"time_s":0.57756972685456276,"error_final":6.6980465390100668e-13,"error_max_time":6.6980465390100668e-13,"timing_scope":"compute; first step included; initialization, analytical errors, dump and I/O excluded"}
+{"mode":"mpi","ranks":20,"timing_aggregation":"rank_max","timings":{"compute_s":0.57756972685456276,"initialization_s":5.0262658596038818,"finalization_s":0.27424644120037556,"analytical_error_s":10.781960150226951,"mpi_halo_s":0.041268566623330116,"mpi_error_s":3.8669425509870052}}
+real 16.201 user 296.707 sys 16.122
+# job=1652076 N=1088 L=3.141592653589793 K=1 repeat=1 backend=mpi ranks=20 threads=1 source=1652076/mpi-r1.out
+step=0 t=0 error=0
+step=1 t=0.001334902935958946 error=6.6980465390100668e-13
+{"variant":1,"mode":"mpi","n":1088,"intervals":1087,"interior":1086,"lengths":[3.1415926535897931,3.1415926535897931,3.1415926535897931],"h":[0.0028901496353171971,0.0028901496353171971,0.0028901496353171971],"dt":0.001334902935958946,"steps":1,"t_final":0.001334902935958946,"ranks":20,"dims":[5,2,2],"threads":1,"time_s":0.72915232554078102,"error_final":6.6980465390100668e-13,"error_max_time":6.6980465390100668e-13,"timing_scope":"compute; first step included; initialization, analytical errors, dump and I/O excluded"}
+{"mode":"mpi","ranks":20,"timing_aggregation":"rank_max","timings":{"compute_s":0.72915232554078102,"initialization_s":4.9549253843724728,"finalization_s":0.28006512485444546,"analytical_error_s":10.711707193404436,"mpi_halo_s":0.040724225342273712,"mpi_error_s":3.658929480239749}}
+real 16.134 user 295.247 sys 16.492
+# job=1652076 N=1088 L=3.141592653589793 K=1 repeat=2 backend=mpi ranks=20 threads=1 source=1652076/mpi-r2.out
+step=0 t=0 error=0
+step=1 t=0.001334902935958946 error=6.6980465390100668e-13
+{"variant":1,"mode":"mpi","n":1088,"intervals":1087,"interior":1086,"lengths":[3.1415926535897931,3.1415926535897931,3.1415926535897931],"h":[0.0028901496353171971,0.0028901496353171971,0.0028901496353171971],"dt":0.001334902935958946,"steps":1,"t_final":0.001334902935958946,"ranks":20,"dims":[5,2,2],"threads":1,"time_s":0.5797455795109272,"error_final":6.6980465390100668e-13,"error_max_time":6.6980465390100668e-13,"timing_scope":"compute; first step included; initialization, analytical errors, dump and I/O excluded"}
+{"mode":"mpi","ranks":20,"timing_aggregation":"rank_max","timings":{"compute_s":0.5797455795109272,"initialization_s":4.9673566482961178,"finalization_s":0.27116976864635944,"analytical_error_s":10.544149652123451,"mpi_halo_s":0.041613912209868431,"mpi_error_s":3.5483552776277065}}
+real 15.983 user 291.896 sys 15.916
+# job=1652076 N=1088 L=3.141592653589793 K=1 repeat=3 backend=mpi ranks=20 threads=1 source=1652076/mpi-r3.out
+step=0 t=0 error=0
+step=1 t=0.001334902935958946 error=6.6980465390100668e-13
+{"variant":1,"mode":"mpi","n":1088,"intervals":1087,"interior":1086,"lengths":[3.1415926535897931,3.1415926535897931,3.1415926535897931],"h":[0.0028901496353171971,0.0028901496353171971,0.0028901496353171971],"dt":0.001334902935958946,"steps":1,"t_final":0.001334902935958946,"ranks":20,"dims":[5,2,2],"threads":1,"time_s":0.70119994133710861,"error_final":6.6980465390100668e-13,"error_max_time":6.6980465390100668e-13,"timing_scope":"compute; first step included; initialization, analytical errors, dump and I/O excluded"}
+{"mode":"mpi","ranks":20,"timing_aggregation":"rank_max","timings":{"compute_s":0.70119994133710861,"initialization_s":4.9644272699952126,"finalization_s":0.28452189452946186,"analytical_error_s":10.670459762215614,"mpi_halo_s":0.051191166043281555,"mpi_error_s":3.6818825583904982}}
+real 16.159 user 295.579 sys 15.854
+# job=1652077 N=1088 L=1 K=1 repeat=1 backend=omp ranks=1 threads=20 source=1652077/omp-r1.out
+step=0 t=0 error=0
+step=1 t=0.00042491280161150011 error=6.6980465390100668e-13
+{"variant":1,"mode":"omp","n":1088,"intervals":1087,"interior":1086,"lengths":[1,1,1],"h":[0.00091996320147194111,0.00091996320147194111,0.00091996320147194111],"dt":0.00042491280161150011,"steps":1,"t_final":0.00042491280161150011,"ranks":1,"dims":[1,1,1],"threads":20,"time_s":0.63537062704563141,"error_final":6.6980465390100668e-13,"error_max_time":6.6980465390100668e-13,"timing_scope":"compute; first step included; initialization, analytical errors, dump and I/O excluded"}
+{"mode":"omp","ranks":1,"timing_aggregation":"local","timings":{"compute_s":0.63537062704563141,"initialization_s":12.360614009201527,"finalization_s":0.27816993743181229,"analytical_error_s":8.1506073083728552,"mpi_halo_s":0,"mpi_error_s":0}}
+real 21.431 user 397.270 sys 2.294
+# job=1652077 N=1088 L=1 K=1 repeat=2 backend=omp ranks=1 threads=20 source=1652077/omp-r2.out
+step=0 t=0 error=0
+step=1 t=0.00042491280161150011 error=6.6980465390100668e-13
+{"variant":1,"mode":"omp","n":1088,"intervals":1087,"interior":1086,"lengths":[1,1,1],"h":[0.00091996320147194111,0.00091996320147194111,0.00091996320147194111],"dt":0.00042491280161150011,"steps":1,"t_final":0.00042491280161150011,"ranks":1,"dims":[1,1,1],"threads":20,"time_s":0.63773428462445736,"error_final":6.6980465390100668e-13,"error_max_time":6.6980465390100668e-13,"timing_scope":"compute; first step included; initialization, analytical errors, dump and I/O excluded"}
+{"mode":"omp","ranks":1,"timing_aggregation":"local","timings":{"compute_s":0.63773428462445736,"initialization_s":12.369099540635943,"finalization_s":0.28434356674551964,"analytical_error_s":8.0613804049789906,"mpi_halo_s":0,"mpi_error_s":0}}
+real 21.359 user 397.413 sys 2.518
+# job=1652077 N=1088 L=1 K=1 repeat=3 backend=omp ranks=1 threads=20 source=1652077/omp-r3.out
+step=0 t=0 error=0
+step=1 t=0.00042491280161150011 error=6.6980465390100668e-13
+{"variant":1,"mode":"omp","n":1088,"intervals":1087,"interior":1086,"lengths":[1,1,1],"h":[0.00091996320147194111,0.00091996320147194111,0.00091996320147194111],"dt":0.00042491280161150011,"steps":1,"t_final":0.00042491280161150011,"ranks":1,"dims":[1,1,1],"threads":20,"time_s":0.63778480887413025,"error_final":6.6980465390100668e-13,"error_max_time":6.6980465390100668e-13,"timing_scope":"compute; first step included; initialization, analytical errors, dump and I/O excluded"}
+{"mode":"omp","ranks":1,"timing_aggregation":"local","timings":{"compute_s":0.63778480887413025,"initialization_s":12.500530740246177,"finalization_s":0.27964078076183796,"analytical_error_s":8.0605077669024467,"mpi_halo_s":0,"mpi_error_s":0}}
+real 21.484 user 397.508 sys 2.530
+# job=1652078 N=1088 L=3.141592653589793 K=1 repeat=1 backend=omp ranks=1 threads=20 source=1652078/omp-r1.out
+step=0 t=0 error=0
+step=1 t=0.001334902935958946 error=6.6980465390100668e-13
+{"variant":1,"mode":"omp","n":1088,"intervals":1087,"interior":1086,"lengths":[3.1415926535897931,3.1415926535897931,3.1415926535897931],"h":[0.0028901496353171971,0.0028901496353171971,0.0028901496353171971],"dt":0.001334902935958946,"steps":1,"t_final":0.001334902935958946,"ranks":1,"dims":[1,1,1],"threads":20,"time_s":0.75433244928717613,"error_final":6.6980465390100668e-13,"error_max_time":6.6980465390100668e-13,"timing_scope":"compute; first step included; initialization, analytical errors, dump and I/O excluded"}
+{"mode":"omp","ranks":1,"timing_aggregation":"local","timings":{"compute_s":0.75433244928717613,"initialization_s":12.391271067783237,"finalization_s":0.28023000434041023,"analytical_error_s":8.2580656111240387,"mpi_halo_s":0,"mpi_error_s":0}}
+real 21.690 user 397.768 sys 2.433
+# job=1652078 N=1088 L=3.141592653589793 K=1 repeat=2 backend=omp ranks=1 threads=20 source=1652078/omp-r2.out
+step=0 t=0 error=0
+step=1 t=0.001334902935958946 error=6.6980465390100668e-13
+{"variant":1,"mode":"omp","n":1088,"intervals":1087,"interior":1086,"lengths":[3.1415926535897931,3.1415926535897931,3.1415926535897931],"h":[0.0028901496353171971,0.0028901496353171971,0.0028901496353171971],"dt":0.001334902935958946,"steps":1,"t_final":0.001334902935958946,"ranks":1,"dims":[1,1,1],"threads":20,"time_s":0.6367475762963295,"error_final":6.6980465390100668e-13,"error_max_time":6.6980465390100668e-13,"timing_scope":"compute; first step included; initialization, analytical errors, dump and I/O excluded"}
+{"mode":"omp","ranks":1,"timing_aggregation":"local","timings":{"compute_s":0.6367475762963295,"initialization_s":12.385749213397503,"finalization_s":0.2785323690623045,"analytical_error_s":8.028533574193716,"mpi_halo_s":0,"mpi_error_s":0}}
+real 21.336 user 396.808 sys 2.489
+# job=1652078 N=1088 L=3.141592653589793 K=1 repeat=3 backend=omp ranks=1 threads=20 source=1652078/omp-r3.out
+step=0 t=0 error=0
+step=1 t=0.001334902935958946 error=6.6980465390100668e-13
+{"variant":1,"mode":"omp","n":1088,"intervals":1087,"interior":1086,"lengths":[3.1415926535897931,3.1415926535897931,3.1415926535897931],"h":[0.0028901496353171971,0.0028901496353171971,0.0028901496353171971],"dt":0.001334902935958946,"steps":1,"t_final":0.001334902935958946,"ranks":1,"dims":[1,1,1],"threads":20,"time_s":0.63680832274258137,"error_final":6.6980465390100668e-13,"error_max_time":6.6980465390100668e-13,"timing_scope":"compute; first step included; initialization, analytical errors, dump and I/O excluded"}
+{"mode":"omp","ranks":1,"timing_aggregation":"local","timings":{"compute_s":0.63680832274258137,"initialization_s":12.487153286114335,"finalization_s":0.28073210828006268,"analytical_error_s":8.0238041616976261,"mpi_halo_s":0,"mpi_error_s":0}}
+real 21.435 user 398.214 sys 2.501
+# job=1652135 N=1088 L=1 K=1 repeat=1 backend=seq ranks=1 threads=1 source=1652135/seq-r1.out
+step=0 t=0 error=0
+step=1 t=0.00042491280161150011 error=6.6980465390100668e-13
+{"variant":1,"mode":"seq","n":1088,"intervals":1087,"interior":1086,"lengths":[1,1,1],"h":[0.00091996320147194111,0.00091996320147194111,0.00091996320147194111],"dt":0.00042491280161150011,"steps":1,"t_final":0.00042491280161150011,"ranks":1,"dims":[1,1,1],"threads":1,"time_s":11.261232176795602,"error_final":6.6980465390100668e-13,"error_max_time":6.6980465390100668e-13,"timing_scope":"compute; first step included; initialization, analytical errors, dump and I/O excluded"}
+{"mode":"seq","ranks":1,"timing_aggregation":"local","timings":{"compute_s":11.261232176795602,"initialization_s":80.525597423315048,"finalization_s":0.29033021628856659,"analytical_error_s":161.06757044047117,"mpi_halo_s":0,"mpi_error_s":0}}
+real 253.150 user 249.792 sys 3.319
+# job=1652135 N=1088 L=1 K=1 repeat=2 backend=seq ranks=1 threads=1 source=1652135/seq-r2.out
+step=0 t=0 error=0
+step=1 t=0.00042491280161150011 error=6.6980465390100668e-13
+{"variant":1,"mode":"seq","n":1088,"intervals":1087,"interior":1086,"lengths":[1,1,1],"h":[0.00091996320147194111,0.00091996320147194111,0.00091996320147194111],"dt":0.00042491280161150011,"steps":1,"t_final":0.00042491280161150011,"ranks":1,"dims":[1,1,1],"threads":1,"time_s":11.263943929225206,"error_final":6.6980465390100668e-13,"error_max_time":6.6980465390100668e-13,"timing_scope":"compute; first step included; initialization, analytical errors, dump and I/O excluded"}
+{"mode":"seq","ranks":1,"timing_aggregation":"local","timings":{"compute_s":11.263943929225206,"initialization_s":80.542549777776003,"finalization_s":0.29201247170567513,"analytical_error_s":161.21503901109099,"mpi_halo_s":0,"mpi_error_s":0}}
+real 253.318 user 249.674 sys 3.601
+# job=1652135 N=1088 L=1 K=1 repeat=3 backend=seq ranks=1 threads=1 source=1652135/seq-r3.out
+step=0 t=0 error=0
+step=1 t=0.00042491280161150011 error=6.6980465390100668e-13
+{"variant":1,"mode":"seq","n":1088,"intervals":1087,"interior":1086,"lengths":[1,1,1],"h":[0.00091996320147194111,0.00091996320147194111,0.00091996320147194111],"dt":0.00042491280161150011,"steps":1,"t_final":0.00042491280161150011,"ranks":1,"dims":[1,1,1],"threads":1,"time_s":11.260207405313849,"error_final":6.6980465390100668e-13,"error_max_time":6.6980465390100668e-13,"timing_scope":"compute; first step included; initialization, analytical errors, dump and I/O excluded"}
+{"mode":"seq","ranks":1,"timing_aggregation":"local","timings":{"compute_s":11.260207405313849,"initialization_s":80.538764268159866,"finalization_s":0.29188085347414017,"analytical_error_s":161.1000547632575,"mpi_halo_s":0,"mpi_error_s":0}}
+real 253.196 user 249.655 sys 3.499
+# job=1652136 N=1088 L=3.141592653589793 K=1 repeat=1 backend=seq ranks=1 threads=1 source=1652136/seq-r1.out
+step=0 t=0 error=0
+step=1 t=0.001334902935958946 error=6.6980465390100668e-13
+{"variant":1,"mode":"seq","n":1088,"intervals":1087,"interior":1086,"lengths":[3.1415926535897931,3.1415926535897931,3.1415926535897931],"h":[0.0028901496353171971,0.0028901496353171971,0.0028901496353171971],"dt":0.001334902935958946,"steps":1,"t_final":0.001334902935958946,"ranks":1,"dims":[1,1,1],"threads":1,"time_s":11.263824677094817,"error_final":6.6980465390100668e-13,"error_max_time":6.6980465390100668e-13,"timing_scope":"compute; first step included; initialization, analytical errors, dump and I/O excluded"}
+{"mode":"seq","ranks":1,"timing_aggregation":"local","timings":{"compute_s":11.263824677094817,"initialization_s":80.120228126645088,"finalization_s":0.28918912634253502,"analytical_error_s":160.29641672223806,"mpi_halo_s":0,"mpi_error_s":0}}
+real 251.974 user 248.265 sys 3.669
+# job=1652136 N=1088 L=3.141592653589793 K=1 repeat=2 backend=seq ranks=1 threads=1 source=1652136/seq-r2.out
+step=0 t=0 error=0
+step=1 t=0.001334902935958946 error=6.6980465390100668e-13
+{"variant":1,"mode":"seq","n":1088,"intervals":1087,"interior":1086,"lengths":[3.1415926535897931,3.1415926535897931,3.1415926535897931],"h":[0.0028901496353171971,0.0028901496353171971,0.0028901496353171971],"dt":0.001334902935958946,"steps":1,"t_final":0.001334902935958946,"ranks":1,"dims":[1,1,1],"threads":1,"time_s":11.27538651227951,"error_final":6.6980465390100668e-13,"error_max_time":6.6980465390100668e-13,"timing_scope":"compute; first step included; initialization, analytical errors, dump and I/O excluded"}
+{"mode":"seq","ranks":1,"timing_aggregation":"local","timings":{"compute_s":11.27538651227951,"initialization_s":80.145346770063043,"finalization_s":0.29993242770433426,"analytical_error_s":160.35983954556286,"mpi_halo_s":0,"mpi_error_s":0}}
+real 252.085 user 248.435 sys 3.609
+# job=1652136 N=1088 L=3.141592653589793 K=1 repeat=3 backend=seq ranks=1 threads=1 source=1652136/seq-r3.out
+step=0 t=0 error=0
+step=1 t=0.001334902935958946 error=6.6980465390100668e-13
+{"variant":1,"mode":"seq","n":1088,"intervals":1087,"interior":1086,"lengths":[3.1415926535897931,3.1415926535897931,3.1415926535897931],"h":[0.0028901496353171971,0.0028901496353171971,0.0028901496353171971],"dt":0.001334902935958946,"steps":1,"t_final":0.001334902935958946,"ranks":1,"dims":[1,1,1],"threads":1,"time_s":11.271694906055927,"error_final":6.6980465390100668e-13,"error_max_time":6.6980465390100668e-13,"timing_scope":"compute; first step included; initialization, analytical errors, dump and I/O excluded"}
+{"mode":"seq","ranks":1,"timing_aggregation":"local","timings":{"compute_s":11.271694906055927,"initialization_s":80.147538214921951,"finalization_s":0.29911372251808643,"analytical_error_s":160.36375392600894,"mpi_halo_s":0,"mpi_error_s":0}}
+real 252.087 user 248.348 sys 3.699
+# job=1652137 N=864 L=1 K=3 repeat=1 backend=seq ranks=1 threads=1 source=1652137/seq-r1.out
+step=0 t=0 error=0
+step=1 t=0.00053520303053499493 error=1.6858861516282521e-12
+step=2 t=0.0010704060610699899 error=6.7434077374774857e-12
+step=3 t=0.0016056090916049849 error=1.5172727017212935e-11
+{"variant":1,"mode":"seq","n":864,"intervals":863,"interior":862,"lengths":[1,1,1],"h":[0.0011587485515643105,0.0011587485515643105,0.0011587485515643105],"dt":0.00053520303053499493,"steps":3,"t_final":0.0016056090916049849,"ranks":1,"dims":[1,1,1],"threads":1,"time_s":16.508144710212946,"error_final":1.5172727017212935e-11,"error_max_time":1.5172727017212935e-11,"timing_scope":"compute; first step included; initialization, analytical errors, dump and I/O excluded"}
+{"mode":"seq","ranks":1,"timing_aggregation":"local","timings":{"compute_s":16.508144710212946,"initialization_s":41.021864522248507,"finalization_s":0.14610151946544647,"analytical_error_s":164.00678712874651,"mpi_halo_s":0,"mpi_error_s":0}}
+real 221.688 user 219.303 sys 2.351
+# job=1652137 N=864 L=1 K=3 repeat=2 backend=seq ranks=1 threads=1 source=1652137/seq-r2.out
+step=0 t=0 error=0
+step=1 t=0.00053520303053499493 error=1.6858861516282521e-12
+step=2 t=0.0010704060610699899 error=6.7434077374774857e-12
+step=3 t=0.0016056090916049849 error=1.5172727017212935e-11
+{"variant":1,"mode":"seq","n":864,"intervals":863,"interior":862,"lengths":[1,1,1],"h":[0.0011587485515643105,0.0011587485515643105,0.0011587485515643105],"dt":0.00053520303053499493,"steps":3,"t_final":0.0016056090916049849,"ranks":1,"dims":[1,1,1],"threads":1,"time_s":16.507209559902549,"error_final":1.5172727017212935e-11,"error_max_time":1.5172727017212935e-11,"timing_scope":"compute; first step included; initialization, analytical errors, dump and I/O excluded"}
+{"mode":"seq","ranks":1,"timing_aggregation":"local","timings":{"compute_s":16.507209559902549,"initialization_s":41.019629256799817,"finalization_s":0.14319001697003841,"analytical_error_s":164.02973022125661,"mpi_halo_s":0,"mpi_error_s":0}}
+real 221.705 user 219.430 sys 2.240
+# job=1652137 N=864 L=1 K=3 repeat=3 backend=seq ranks=1 threads=1 source=1652137/seq-r3.out
+step=0 t=0 error=0
+step=1 t=0.00053520303053499493 error=1.6858861516282521e-12
+step=2 t=0.0010704060610699899 error=6.7434077374774857e-12
+step=3 t=0.0016056090916049849 error=1.5172727017212935e-11
+{"variant":1,"mode":"seq","n":864,"intervals":863,"interior":862,"lengths":[1,1,1],"h":[0.0011587485515643105,0.0011587485515643105,0.0011587485515643105],"dt":0.00053520303053499493,"steps":3,"t_final":0.0016056090916049849,"ranks":1,"dims":[1,1,1],"threads":1,"time_s":16.506137510761619,"error_final":1.5172727017212935e-11,"error_max_time":1.5172727017212935e-11,"timing_scope":"compute; first step included; initialization, analytical errors, dump and I/O excluded"}
+{"mode":"seq","ranks":1,"timing_aggregation":"local","timings":{"compute_s":16.506137510761619,"initialization_s":41.031319065019488,"finalization_s":0.14164771139621735,"analytical_error_s":164.05293838493526,"mpi_halo_s":0,"mpi_error_s":0}}
+real 221.737 user 219.472 sys 2.230
+# job=1652138 N=864 L=3.141592653589793 K=3 repeat=1 backend=seq ranks=1 threads=1 source=1652138/seq-r1.out
+step=0 t=0 error=0
+step=1 t=0.0016813899089077339 error=1.6858861516282521e-12
+step=2 t=0.0033627798178154679 error=6.7434077374774857e-12
+step=3 t=0.0050441697267232018 error=1.5172727017212935e-11
+{"variant":1,"mode":"seq","n":864,"intervals":863,"interior":862,"lengths":[3.1415926535897931,3.1415926535897931,3.1415926535897931],"h":[0.0036403159369522518,0.0036403159369522518,0.0036403159369522518],"dt":0.0016813899089077339,"steps":3,"t_final":0.0050441697267232018,"ranks":1,"dims":[1,1,1],"threads":1,"time_s":16.509005550295115,"error_final":1.5172727017212935e-11,"error_max_time":1.5172727017212935e-11,"timing_scope":"compute; first step included; initialization, analytical errors, dump and I/O excluded"}
+{"mode":"seq","ranks":1,"timing_aggregation":"local","timings":{"compute_s":16.509005550295115,"initialization_s":40.718856023624539,"finalization_s":0.14212233200669289,"analytical_error_s":162.83453453145921,"mpi_halo_s":0,"mpi_error_s":0}}
+real 220.209 user 217.936 sys 2.240
+# job=1652138 N=864 L=3.141592653589793 K=3 repeat=2 backend=seq ranks=1 threads=1 source=1652138/seq-r2.out
+step=0 t=0 error=0
+step=1 t=0.0016813899089077339 error=1.6858861516282521e-12
+step=2 t=0.0033627798178154679 error=6.7434077374774857e-12
+step=3 t=0.0050441697267232018 error=1.5172727017212935e-11
+{"variant":1,"mode":"seq","n":864,"intervals":863,"interior":862,"lengths":[3.1415926535897931,3.1415926535897931,3.1415926535897931],"h":[0.0036403159369522518,0.0036403159369522518,0.0036403159369522518],"dt":0.0016813899089077339,"steps":3,"t_final":0.0050441697267232018,"ranks":1,"dims":[1,1,1],"threads":1,"time_s":16.512250050902367,"error_final":1.5172727017212935e-11,"error_max_time":1.5172727017212935e-11,"timing_scope":"compute; first step included; initialization, analytical errors, dump and I/O excluded"}
+{"mode":"seq","ranks":1,"timing_aggregation":"local","timings":{"compute_s":16.512250050902367,"initialization_s":40.726238926872611,"finalization_s":0.14550712704658508,"analytical_error_s":162.82532227784395,"mpi_halo_s":0,"mpi_error_s":0}}
+real 220.214 user 217.910 sys 2.270
+# job=1652138 N=864 L=3.141592653589793 K=3 repeat=3 backend=seq ranks=1 threads=1 source=1652138/seq-r3.out
+step=0 t=0 error=0
+step=1 t=0.0016813899089077339 error=1.6858861516282521e-12
+step=2 t=0.0033627798178154679 error=6.7434077374774857e-12
+step=3 t=0.0050441697267232018 error=1.5172727017212935e-11
+{"variant":1,"mode":"seq","n":864,"intervals":863,"interior":862,"lengths":[3.1415926535897931,3.1415926535897931,3.1415926535897931],"h":[0.0036403159369522518,0.0036403159369522518,0.0036403159369522518],"dt":0.0016813899089077339,"steps":3,"t_final":0.0050441697267232018,"ranks":1,"dims":[1,1,1],"threads":1,"time_s":16.510977877303958,"error_final":1.5172727017212935e-11,"error_max_time":1.5172727017212935e-11,"timing_scope":"compute; first step included; initialization, analytical errors, dump and I/O excluded"}
+{"mode":"seq","ranks":1,"timing_aggregation":"local","timings":{"compute_s":16.510977877303958,"initialization_s":40.734609147533774,"finalization_s":0.1466902568936348,"analytical_error_s":162.86120560765266,"mpi_halo_s":0,"mpi_error_s":0}}
+real 220.258 user 217.824 sys 2.400
+# job=1652139 N=864 L=1 K=3 repeat=1 backend=mpi ranks=20 threads=1 source=1652139/mpi-r1.out
+step=0 t=0 error=0
+step=1 t=0.00053520303053499493 error=1.6858861516282521e-12
+step=2 t=0.0010704060610699899 error=6.7434077374774857e-12
+step=3 t=0.0016056090916049849 error=1.5172727017212935e-11
+{"variant":1,"mode":"mpi","n":864,"intervals":863,"interior":862,"lengths":[1,1,1],"h":[0.0011587485515643105,0.0011587485515643105,0.0011587485515643105],"dt":0.00053520303053499493,"steps":3,"t_final":0.0016056090916049849,"ranks":20,"dims":[5,2,2],"threads":1,"time_s":0.96214498206973076,"error_final":1.5172727017212935e-11,"error_max_time":1.5172727017212935e-11,"timing_scope":"compute; first step included; initialization, analytical errors, dump and I/O excluded"}
+{"mode":"mpi","ranks":20,"timing_aggregation":"rank_max","timings":{"compute_s":0.96214498206973076,"initialization_s":2.5807961337268353,"finalization_s":0.13945704139769077,"analytical_error_s":10.57045778632164,"mpi_halo_s":0.068097950890660286,"mpi_error_s":3.5145491100847721}}
+real 14.289 user 264.708 sys 10.180
+# job=1652139 N=864 L=1 K=3 repeat=2 backend=mpi ranks=20 threads=1 source=1652139/mpi-r2.out
+step=0 t=0 error=0
+step=1 t=0.00053520303053499493 error=1.6858861516282521e-12
+step=2 t=0.0010704060610699899 error=6.7434077374774857e-12
+step=3 t=0.0016056090916049849 error=1.5172727017212935e-11
+{"variant":1,"mode":"mpi","n":864,"intervals":863,"interior":862,"lengths":[1,1,1],"h":[0.0011587485515643105,0.0011587485515643105,0.0011587485515643105],"dt":0.00053520303053499493,"steps":3,"t_final":0.0016056090916049849,"ranks":20,"dims":[5,2,2],"threads":1,"time_s":0.89654412865638733,"error_final":1.5172727017212935e-11,"error_max_time":1.5172727017212935e-11,"timing_scope":"compute; first step included; initialization, analytical errors, dump and I/O excluded"}
+{"mode":"mpi","ranks":20,"timing_aggregation":"rank_max","timings":{"compute_s":0.89654412865638733,"initialization_s":2.5713036302477121,"finalization_s":0.13747011125087738,"analytical_error_s":10.413043798878789,"mpi_halo_s":0.063090132549405098,"mpi_error_s":3.4118983764201403}}
+real 14.119 user 262.089 sys 9.668
+# job=1652139 N=864 L=1 K=3 repeat=3 backend=mpi ranks=20 threads=1 source=1652139/mpi-r3.out
+step=0 t=0 error=0
+step=1 t=0.00053520303053499493 error=1.6858861516282521e-12
+step=2 t=0.0010704060610699899 error=6.7434077374774857e-12
+step=3 t=0.0016056090916049849 error=1.5172727017212935e-11
+{"variant":1,"mode":"mpi","n":864,"intervals":863,"interior":862,"lengths":[1,1,1],"h":[0.0011587485515643105,0.0011587485515643105,0.0011587485515643105],"dt":0.00053520303053499493,"steps":3,"t_final":0.0016056090916049849,"ranks":20,"dims":[5,2,2],"threads":1,"time_s":0.98591989278793335,"error_final":1.5172727017212935e-11,"error_max_time":1.5172727017212935e-11,"timing_scope":"compute; first step included; initialization, analytical errors, dump and I/O excluded"}
+{"mode":"mpi","ranks":20,"timing_aggregation":"rank_max","timings":{"compute_s":0.98591989278793335,"initialization_s":2.5726643577218056,"finalization_s":0.13784929364919662,"analytical_error_s":10.585583971813321,"mpi_halo_s":0.066045308485627174,"mpi_error_s":3.544827688485384}}
+real 14.295 user 265.633 sys 9.650
+# job=1652140 N=864 L=3.141592653589793 K=3 repeat=1 backend=mpi ranks=20 threads=1 source=1652140/mpi-r1.out
+step=0 t=0 error=0
+step=1 t=0.0016813899089077339 error=1.6858861516282521e-12
+step=2 t=0.0033627798178154679 error=6.7434077374774857e-12
+step=3 t=0.0050441697267232018 error=1.5172727017212935e-11
+{"variant":1,"mode":"mpi","n":864,"intervals":863,"interior":862,"lengths":[3.1415926535897931,3.1415926535897931,3.1415926535897931],"h":[0.0036403159369522518,0.0036403159369522518,0.0036403159369522518],"dt":0.0016813899089077339,"steps":3,"t_final":0.0050441697267232018,"ranks":20,"dims":[5,2,2],"threads":1,"time_s":0.89562958292663097,"error_final":1.5172727017212935e-11,"error_max_time":1.5172727017212935e-11,"timing_scope":"compute; first step included; initialization, analytical errors, dump and I/O excluded"}
+{"mode":"mpi","ranks":20,"timing_aggregation":"rank_max","timings":{"compute_s":0.89562958292663097,"initialization_s":2.5703059639781713,"finalization_s":0.13822455331683159,"analytical_error_s":10.177497532218695,"mpi_halo_s":0.063171666115522385,"mpi_error_s":3.1270522773265839}}
+real 13.909 user 257.636 sys 9.910
+# job=1652140 N=864 L=3.141592653589793 K=3 repeat=2 backend=mpi ranks=20 threads=1 source=1652140/mpi-r2.out
+step=0 t=0 error=0
+step=1 t=0.0016813899089077339 error=1.6858861516282521e-12
+step=2 t=0.0033627798178154679 error=6.7434077374774857e-12
+step=3 t=0.0050441697267232018 error=1.5172727017212935e-11
+{"variant":1,"mode":"mpi","n":864,"intervals":863,"interior":862,"lengths":[3.1415926535897931,3.1415926535897931,3.1415926535897931],"h":[0.0036403159369522518,0.0036403159369522518,0.0036403159369522518],"dt":0.0016813899089077339,"steps":3,"t_final":0.0050441697267232018,"ranks":20,"dims":[5,2,2],"threads":1,"time_s":0.99375726841390133,"error_final":1.5172727017212935e-11,"error_max_time":1.5172727017212935e-11,"timing_scope":"compute; first step included; initialization, analytical errors, dump and I/O excluded"}
+{"mode":"mpi","ranks":20,"timing_aggregation":"rank_max","timings":{"compute_s":0.99375726841390133,"initialization_s":2.534625394269824,"finalization_s":0.13916525617241859,"analytical_error_s":10.440872168168426,"mpi_halo_s":0.067796284332871437,"mpi_error_s":3.4003160893917084}}
+real 14.158 user 262.109 sys 10.213
+# job=1652140 N=864 L=3.141592653589793 K=3 repeat=3 backend=mpi ranks=20 threads=1 source=1652140/mpi-r3.out
+step=0 t=0 error=0
+step=1 t=0.0016813899089077339 error=1.6858861516282521e-12
+step=2 t=0.0033627798178154679 error=6.7434077374774857e-12
+step=3 t=0.0050441697267232018 error=1.5172727017212935e-11
+{"variant":1,"mode":"mpi","n":864,"intervals":863,"interior":862,"lengths":[3.1415926535897931,3.1415926535897931,3.1415926535897931],"h":[0.0036403159369522518,0.0036403159369522518,0.0036403159369522518],"dt":0.0016813899089077339,"steps":3,"t_final":0.0050441697267232018,"ranks":20,"dims":[5,2,2],"threads":1,"time_s":0.89348507858812809,"error_final":1.5172727017212935e-11,"error_max_time":1.5172727017212935e-11,"timing_scope":"compute; first step included; initialization, analytical errors, dump and I/O excluded"}
+{"mode":"mpi","ranks":20,"timing_aggregation":"rank_max","timings":{"compute_s":0.89348507858812809,"initialization_s":2.5320377163589001,"finalization_s":0.14003598876297474,"analytical_error_s":10.149429455399513,"mpi_halo_s":0.062917076051235199,"mpi_error_s":3.1079824846237898}}
+real 13.864 user 257.112 sys 9.729
+# job=1652141 N=864 L=1 K=3 repeat=1 backend=omp ranks=1 threads=20 source=1652141/omp-r1.out
+step=0 t=0 error=0
+step=1 t=0.00053520303053499493 error=1.6858861516282521e-12
+step=2 t=0.0010704060610699899 error=6.7434077374774857e-12
+step=3 t=0.0016056090916049849 error=1.5172727017212935e-11
+{"variant":1,"mode":"omp","n":864,"intervals":863,"interior":862,"lengths":[1,1,1],"h":[0.0011587485515643105,0.0011587485515643105,0.0011587485515643105],"dt":0.00053520303053499493,"steps":3,"t_final":0.0016056090916049849,"ranks":1,"dims":[1,1,1],"threads":20,"time_s":1.1493084374815226,"error_final":1.5172727017212935e-11,"error_max_time":1.5172727017212935e-11,"timing_scope":"compute; first step included; initialization, analytical errors, dump and I/O excluded"}
+{"mode":"omp","ranks":1,"timing_aggregation":"local","timings":{"compute_s":1.1493084374815226,"initialization_s":6.2000277582556009,"finalization_s":0.20302806422114372,"analytical_error_s":8.4398054946213961,"mpi_halo_s":0,"mpi_error_s":0}}
+real 15.998 user 296.164 sys 2.063
+# job=1652141 N=864 L=1 K=3 repeat=2 backend=omp ranks=1 threads=20 source=1652141/omp-r2.out
+step=0 t=0 error=0
+step=1 t=0.00053520303053499493 error=1.6858861516282521e-12
+step=2 t=0.0010704060610699899 error=6.7434077374774857e-12
+step=3 t=0.0016056090916049849 error=1.5172727017212935e-11
+{"variant":1,"mode":"omp","n":864,"intervals":863,"interior":862,"lengths":[1,1,1],"h":[0.0011587485515643105,0.0011587485515643105,0.0011587485515643105],"dt":0.00053520303053499493,"steps":3,"t_final":0.0016056090916049849,"ranks":1,"dims":[1,1,1],"threads":20,"time_s":1.1804934665560722,"error_final":1.5172727017212935e-11,"error_max_time":1.5172727017212935e-11,"timing_scope":"compute; first step included; initialization, analytical errors, dump and I/O excluded"}
+{"mode":"omp","ranks":1,"timing_aggregation":"local","timings":{"compute_s":1.1804934665560722,"initialization_s":6.1989079229533672,"finalization_s":0.20381253957748413,"analytical_error_s":8.2677200511097908,"mpi_halo_s":0,"mpi_error_s":0}}
+real 15.857 user 295.378 sys 2.000
+# job=1652141 N=864 L=1 K=3 repeat=3 backend=omp ranks=1 threads=20 source=1652141/omp-r3.out
+step=0 t=0 error=0
+step=1 t=0.00053520303053499493 error=1.6858861516282521e-12
+step=2 t=0.0010704060610699899 error=6.7434077374774857e-12
+step=3 t=0.0016056090916049849 error=1.5172727017212935e-11
+{"variant":1,"mode":"omp","n":864,"intervals":863,"interior":862,"lengths":[1,1,1],"h":[0.0011587485515643105,0.0011587485515643105,0.0011587485515643105],"dt":0.00053520303053499493,"steps":3,"t_final":0.0016056090916049849,"ranks":1,"dims":[1,1,1],"threads":20,"time_s":1.1691069137305021,"error_final":1.5172727017212935e-11,"error_max_time":1.5172727017212935e-11,"timing_scope":"compute; first step included; initialization, analytical errors, dump and I/O excluded"}
+{"mode":"omp","ranks":1,"timing_aggregation":"local","timings":{"compute_s":1.1691069137305021,"initialization_s":6.2005179859697819,"finalization_s":0.20093100517988205,"analytical_error_s":8.4258996304124594,"mpi_halo_s":0,"mpi_error_s":0}}
+real 16.002 user 295.929 sys 1.990
+# job=1652142 N=864 L=3.141592653589793 K=3 repeat=1 backend=omp ranks=1 threads=20 source=1652142/omp-r1.out
+step=0 t=0 error=0
+step=1 t=0.0016813899089077339 error=1.6858861516282521e-12
+step=2 t=0.0033627798178154679 error=6.7434077374774857e-12
+step=3 t=0.0050441697267232018 error=1.5172727017212935e-11
+{"variant":1,"mode":"omp","n":864,"intervals":863,"interior":862,"lengths":[3.1415926535897931,3.1415926535897931,3.1415926535897931],"h":[0.0036403159369522518,0.0036403159369522518,0.0036403159369522518],"dt":0.0016813899089077339,"steps":3,"t_final":0.0050441697267232018,"ranks":1,"dims":[1,1,1],"threads":20,"time_s":0.99151071906089783,"error_final":1.5172727017212935e-11,"error_max_time":1.5172727017212935e-11,"timing_scope":"compute; first step included; initialization, analytical errors, dump and I/O excluded"}
+{"mode":"omp","ranks":1,"timing_aggregation":"local","timings":{"compute_s":0.99151071906089783,"initialization_s":6.2637858483940363,"finalization_s":0.20398208871483803,"analytical_error_s":8.1651459038257599,"mpi_halo_s":0,"mpi_error_s":0}}
+real 15.630 user 294.500 sys 1.909
+# job=1652142 N=864 L=3.141592653589793 K=3 repeat=2 backend=omp ranks=1 threads=20 source=1652142/omp-r2.out
+step=0 t=0 error=0
+step=1 t=0.0016813899089077339 error=1.6858861516282521e-12
+step=2 t=0.0033627798178154679 error=6.7434077374774857e-12
+step=3 t=0.0050441697267232018 error=1.5172727017212935e-11
+{"variant":1,"mode":"omp","n":864,"intervals":863,"interior":862,"lengths":[3.1415926535897931,3.1415926535897931,3.1415926535897931],"h":[0.0036403159369522518,0.0036403159369522518,0.0036403159369522518],"dt":0.0016813899089077339,"steps":3,"t_final":0.0050441697267232018,"ranks":1,"dims":[1,1,1],"threads":20,"time_s":0.99927655234932899,"error_final":1.5172727017212935e-11,"error_max_time":1.5172727017212935e-11,"timing_scope":"compute; first step included; initialization, analytical errors, dump and I/O excluded"}
+{"mode":"omp","ranks":1,"timing_aggregation":"local","timings":{"compute_s":0.99927655234932899,"initialization_s":6.2633806839585304,"finalization_s":0.20329117029905319,"analytical_error_s":8.4985209498554468,"mpi_halo_s":0,"mpi_error_s":0}}
+real 15.971 user 295.302 sys 1.791
+# job=1652142 N=864 L=3.141592653589793 K=3 repeat=3 backend=omp ranks=1 threads=20 source=1652142/omp-r3.out
+step=0 t=0 error=0
+step=1 t=0.0016813899089077339 error=1.6858861516282521e-12
+step=2 t=0.0033627798178154679 error=6.7434077374774857e-12
+step=3 t=0.0050441697267232018 error=1.5172727017212935e-11
+{"variant":1,"mode":"omp","n":864,"intervals":863,"interior":862,"lengths":[3.1415926535897931,3.1415926535897931,3.1415926535897931],"h":[0.0036403159369522518,0.0036403159369522518,0.0036403159369522518],"dt":0.0016813899089077339,"steps":3,"t_final":0.0050441697267232018,"ranks":1,"dims":[1,1,1],"threads":20,"time_s":1.030761880800128,"error_final":1.5172727017212935e-11,"error_max_time":1.5172727017212935e-11,"timing_scope":"compute; first step included; initialization, analytical errors, dump and I/O excluded"}
+{"mode":"omp","ranks":1,"timing_aggregation":"local","timings":{"compute_s":1.030761880800128,"initialization_s":6.2639003861695528,"finalization_s":0.20325136370956898,"analytical_error_s":8.1683392412960529,"mpi_halo_s":0,"mpi_error_s":0}}
+real 15.672 user 294.508 sys 2.003
+# job=1652143 N=864 L=1 K=3 repeat=1 backend=cuda ranks=1 threads=1 source=1652143/cuda-r1.out
+step=0 t=0 error=0
+step=1 t=0.00053520303053499493 error=1.6858736628933002e-12
+step=2 t=0.0010704060610699899 error=6.7433836292707383e-12
+step=3 t=0.0016056090916049849 error=1.5172751943737239e-11
+{"variant":1,"mode":"cuda","n":864,"intervals":863,"interior":862,"lengths":[1,1,1],"h":[0.0011587485515643105,0.0011587485515643105,0.0011587485515643105],"dt":0.00053520303053499493,"steps":3,"t_final":0.0016056090916049849,"ranks":1,"dims":[1,1,1],"threads":1,"time_s":0.11696624010801315,"error_final":1.5172751943737239e-11,"error_max_time":1.5172751943737239e-11,"timing_scope":"compute; first step included; initialization, analytical errors, dump and I/O excluded"}
+{"mode":"cuda","ranks":1,"timing_aggregation":"rank_max","timings":{"compute_s":0.11696624010801315,"initialization_s":0.17530762031674385,"finalization_s":0.064955523237586021,"analytical_error_s":0.23884420096874237,"h2d_s":7.857196033000946e-05,"d2h_s":0.00019975006580352783,"mpi_halo_s":0,"mpi_error_s":2.0910054445266724e-05,"mpi_dump_s":0,"init_kernel_s":0.012820187956094742,"stencil_kernel_s":0.11696476675570011,"error_kernel_s":0.23842816241085529},"devices":[{"rank":0,"local_rank":0,"ordinal":0,"name":"Tesla P100-SXM2-16GB","pci_bus_id":"0002:01:00.0","compute_capability":"6.0","free_before_alloc_bytes":16795435008,"total_bytes":17071734784,"allocated_bytes":15479492864}]}
+real 1.026 user 0.426 sys 0.374
+# job=1652143 N=864 L=1 K=3 repeat=2 backend=cuda ranks=1 threads=1 source=1652143/cuda-r2.out
+step=0 t=0 error=0
+step=1 t=0.00053520303053499493 error=1.6858736628933002e-12
+step=2 t=0.0010704060610699899 error=6.7433836292707383e-12
+step=3 t=0.0016056090916049849 error=1.5172751943737239e-11
+{"variant":1,"mode":"cuda","n":864,"intervals":863,"interior":862,"lengths":[1,1,1],"h":[0.0011587485515643105,0.0011587485515643105,0.0011587485515643105],"dt":0.00053520303053499493,"steps":3,"t_final":0.0016056090916049849,"ranks":1,"dims":[1,1,1],"threads":1,"time_s":0.11705957725644112,"error_final":1.5172751943737239e-11,"error_max_time":1.5172751943737239e-11,"timing_scope":"compute; first step included; initialization, analytical errors, dump and I/O excluded"}
+{"mode":"cuda","ranks":1,"timing_aggregation":"rank_max","timings":{"compute_s":0.11705957725644112,"initialization_s":0.16430513933300972,"finalization_s":0.064845480024814606,"analytical_error_s":0.23054106906056404,"h2d_s":3.6068260669708252e-05,"d2h_s":0.00019404664635658264,"mpi_halo_s":0,"mpi_error_s":2.1180137991905212e-05,"mpi_dump_s":0,"init_kernel_s":0.011410286650061607,"stencil_kernel_s":0.11705808900296688,"error_kernel_s":0.23013043776154518},"devices":[{"rank":0,"local_rank":0,"ordinal":0,"name":"Tesla P100-SXM2-16GB","pci_bus_id":"0002:01:00.0","compute_capability":"6.0","free_before_alloc_bytes":16795435008,"total_bytes":17071734784,"allocated_bytes":15479492864}]}
+real 0.999 user 0.491 sys 0.288
+# job=1652143 N=864 L=1 K=3 repeat=3 backend=cuda ranks=1 threads=1 source=1652143/cuda-r3.out
+step=0 t=0 error=0
+step=1 t=0.00053520303053499493 error=1.6858736628933002e-12
+step=2 t=0.0010704060610699899 error=6.7433836292707383e-12
+step=3 t=0.0016056090916049849 error=1.5172751943737239e-11
+{"variant":1,"mode":"cuda","n":864,"intervals":863,"interior":862,"lengths":[1,1,1],"h":[0.0011587485515643105,0.0011587485515643105,0.0011587485515643105],"dt":0.00053520303053499493,"steps":3,"t_final":0.0016056090916049849,"ranks":1,"dims":[1,1,1],"threads":1,"time_s":0.11705339886248112,"error_final":1.5172751943737239e-11,"error_max_time":1.5172751943737239e-11,"timing_scope":"compute; first step included; initialization, analytical errors, dump and I/O excluded"}
+{"mode":"cuda","ranks":1,"timing_aggregation":"rank_max","timings":{"compute_s":0.11705339886248112,"initialization_s":0.16437120921909809,"finalization_s":0.064848221838474274,"analytical_error_s":0.23052358813583851,"h2d_s":3.557838499546051e-05,"d2h_s":0.00019934214651584625,"mpi_halo_s":0,"mpi_error_s":2.0874664187431335e-05,"mpi_dump_s":0,"init_kernel_s":0.011410929262638092,"stencil_kernel_s":0.11705188080668449,"error_kernel_s":0.23010778240859509},"devices":[{"rank":0,"local_rank":0,"ordinal":0,"name":"Tesla P100-SXM2-16GB","pci_bus_id":"0002:01:00.0","compute_capability":"6.0","free_before_alloc_bytes":16795435008,"total_bytes":17071734784,"allocated_bytes":15479492864}]}
+real 0.991 user 0.477 sys 0.304
+# job=1652144 N=864 L=3.141592653589793 K=3 repeat=1 backend=cuda ranks=1 threads=1 source=1652144/cuda-r1.out
+step=0 t=0 error=0
+step=1 t=0.0016813899089077339 error=1.6858736628933002e-12
+step=2 t=0.0033627798178154679 error=6.7433836292707383e-12
+step=3 t=0.0050441697267232018 error=1.5172751943737239e-11
+{"variant":1,"mode":"cuda","n":864,"intervals":863,"interior":862,"lengths":[3.1415926535897931,3.1415926535897931,3.1415926535897931],"h":[0.0036403159369522518,0.0036403159369522518,0.0036403159369522518],"dt":0.0016813899089077339,"steps":3,"t_final":0.0050441697267232018,"ranks":1,"dims":[1,1,1],"threads":1,"time_s":0.1168513149023056,"error_final":1.5172751943737239e-11,"error_max_time":1.5172751943737239e-11,"timing_scope":"compute; first step included; initialization, analytical errors, dump and I/O excluded"}
+{"mode":"cuda","ranks":1,"timing_aggregation":"rank_max","timings":{"compute_s":0.1168513149023056,"initialization_s":0.16831729002296925,"finalization_s":0.072083383798599243,"analytical_error_s":0.23880036175251007,"h2d_s":7.5921416282653809e-05,"d2h_s":0.00019803270697593689,"mpi_halo_s":0,"mpi_error_s":2.1003186702728271e-05,"mpi_dump_s":0,"init_kernel_s":0.012816507369279861,"stencil_kernel_s":0.1168499942868948,"error_kernel_s":0.23838530480861664},"devices":[{"rank":0,"local_rank":0,"ordinal":0,"name":"Tesla P100-SXM2-16GB","pci_bus_id":"0002:01:00.0","compute_capability":"6.0","free_before_alloc_bytes":16795435008,"total_bytes":17071734784,"allocated_bytes":15479492864}]}
+real 1.002 user 0.459 sys 0.333
+# job=1652144 N=864 L=3.141592653589793 K=3 repeat=2 backend=cuda ranks=1 threads=1 source=1652144/cuda-r2.out
+step=0 t=0 error=0
+step=1 t=0.0016813899089077339 error=1.6858736628933002e-12
+step=2 t=0.0033627798178154679 error=6.7433836292707383e-12
+step=3 t=0.0050441697267232018 error=1.5172751943737239e-11
+{"variant":1,"mode":"cuda","n":864,"intervals":863,"interior":862,"lengths":[3.1415926535897931,3.1415926535897931,3.1415926535897931],"h":[0.0036403159369522518,0.0036403159369522518,0.0036403159369522518],"dt":0.0016813899089077339,"steps":3,"t_final":0.0050441697267232018,"ranks":1,"dims":[1,1,1],"threads":1,"time_s":0.11706941016018391,"error_final":1.5172751943737239e-11,"error_max_time":1.5172751943737239e-11,"timing_scope":"compute; first step included; initialization, analytical errors, dump and I/O excluded"}
+{"mode":"cuda","ranks":1,"timing_aggregation":"rank_max","timings":{"compute_s":0.11706941016018391,"initialization_s":0.16379233077168465,"finalization_s":0.064859844744205475,"analytical_error_s":0.23054283112287521,"h2d_s":3.4769997000694275e-05,"d2h_s":0.00019547156989574432,"mpi_halo_s":0,"mpi_error_s":2.0360574126243591e-05,"mpi_dump_s":0,"init_kernel_s":0.011408232152462006,"stencil_kernel_s":0.11706802807748318,"error_kernel_s":0.23013137094676495},"devices":[{"rank":0,"local_rank":0,"ordinal":0,"name":"Tesla P100-SXM2-16GB","pci_bus_id":"0002:01:00.0","compute_capability":"6.0","free_before_alloc_bytes":16795435008,"total_bytes":17071734784,"allocated_bytes":15479492864}]}
+real 0.986 user 0.484 sys 0.295
+# job=1652144 N=864 L=3.141592653589793 K=3 repeat=3 backend=cuda ranks=1 threads=1 source=1652144/cuda-r3.out
+step=0 t=0 error=0
+step=1 t=0.0016813899089077339 error=1.6858736628933002e-12
+step=2 t=0.0033627798178154679 error=6.7433836292707383e-12
+step=3 t=0.0050441697267232018 error=1.5172751943737239e-11
+{"variant":1,"mode":"cuda","n":864,"intervals":863,"interior":862,"lengths":[3.1415926535897931,3.1415926535897931,3.1415926535897931],"h":[0.0036403159369522518,0.0036403159369522518,0.0036403159369522518],"dt":0.0016813899089077339,"steps":3,"t_final":0.0050441697267232018,"ranks":1,"dims":[1,1,1],"threads":1,"time_s":0.11707447841763496,"error_final":1.5172751943737239e-11,"error_max_time":1.5172751943737239e-11,"timing_scope":"compute; first step included; initialization, analytical errors, dump and I/O excluded"}
+{"mode":"cuda","ranks":1,"timing_aggregation":"rank_max","timings":{"compute_s":0.11707447841763496,"initialization_s":0.16412710025906563,"finalization_s":0.064943218603730202,"analytical_error_s":0.23051793500781059,"h2d_s":3.6872923374176025e-05,"d2h_s":0.00019461475312709808,"mpi_halo_s":0,"mpi_error_s":2.0345672965049744e-05,"mpi_dump_s":0,"init_kernel_s":0.011408019810914993,"stencil_kernel_s":0.11707316339015961,"error_kernel_s":0.23010751605033875},"devices":[{"rank":0,"local_rank":0,"ordinal":0,"name":"Tesla P100-SXM2-16GB","pci_bus_id":"0002:01:00.0","compute_capability":"6.0","free_before_alloc_bytes":16795435008,"total_bytes":17071734784,"allocated_bytes":15479492864}]}
+real 0.998 user 0.458 sys 0.321
+# job=1652145 N=864 L=1 K=3 repeat=1 backend=cuda ranks=2 threads=1 source=1652145/cuda-r1.out
+step=0 t=0 error=0
+step=1 t=0.00053520303053499493 error=1.6858736628933002e-12
+step=2 t=0.0010704060610699899 error=6.7433836292707383e-12
+step=3 t=0.0016056090916049849 error=1.5172751943737239e-11
+{"variant":1,"mode":"cuda","n":864,"intervals":863,"interior":862,"lengths":[1,1,1],"h":[0.0011587485515643105,0.0011587485515643105,0.0011587485515643105],"dt":0.00053520303053499493,"steps":3,"t_final":0.0016056090916049849,"ranks":2,"dims":[2,1,1],"threads":1,"time_s":0.06760154664516449,"error_final":1.5172751943737239e-11,"error_max_time":1.5172751943737239e-11,"timing_scope":"compute; first step included; initialization, analytical errors, dump and I/O excluded"}
+{"mode":"cuda","ranks":2,"timing_aggregation":"rank_max","timings":{"compute_s":0.06760154664516449,"initialization_s":0.27971041947603226,"finalization_s":0.10746323689818382,"analytical_error_s":0.22685447335243225,"h2d_s":0.0031149163842201233,"d2h_s":0.0031330082565546036,"mpi_halo_s":0.0030587650835514069,"mpi_error_s":0.11120039597153664,"mpi_dump_s":0,"init_kernel_s":0.0064438991248607635,"stencil_kernel_s":0.05858154408633709,"error_kernel_s":0.12718788161873817},"devices":[{"rank":0,"local_rank":0,"ordinal":0,"name":"Tesla P100-SXM2-16GB","pci_bus_id":"0002:01:00.0","compute_capability":"6.0","free_before_alloc_bytes":16530145280,"total_bytes":17071734784,"allocated_bytes":7757738240},{"rank":1,"local_rank":1,"ordinal":1,"name":"Tesla P100-SXM2-16GB","pci_bus_id":"0006:01:00.0","compute_capability":"6.0","free_before_alloc_bytes":16795435008,"total_bytes":17071734784,"allocated_bytes":7757738240}]}
+real 1.045 user 0.822 sys 0.549
+# job=1652145 N=864 L=1 K=3 repeat=2 backend=cuda ranks=2 threads=1 source=1652145/cuda-r2.out
+step=0 t=0 error=0
+step=1 t=0.00053520303053499493 error=1.6858736628933002e-12
+step=2 t=0.0010704060610699899 error=6.7433836292707383e-12
+step=3 t=0.0016056090916049849 error=1.5172751943737239e-11
+{"variant":1,"mode":"cuda","n":864,"intervals":863,"interior":862,"lengths":[1,1,1],"h":[0.0011587485515643105,0.0011587485515643105,0.0011587485515643105],"dt":0.00053520303053499493,"steps":3,"t_final":0.0016056090916049849,"ranks":2,"dims":[2,1,1],"threads":1,"time_s":0.067466562613844872,"error_final":1.5172751943737239e-11,"error_max_time":1.5172751943737239e-11,"timing_scope":"compute; first step included; initialization, analytical errors, dump and I/O excluded"}
+{"mode":"cuda","ranks":2,"timing_aggregation":"rank_max","timings":{"compute_s":0.067466562613844872,"initialization_s":0.24914046190679073,"finalization_s":0.09999912790954113,"analytical_error_s":0.21349147893488407,"h2d_s":0.0030791871249675751,"d2h_s":0.0032012742012739182,"mpi_halo_s":0.0031137913465499878,"mpi_error_s":0.097998317331075668,"mpi_dump_s":0,"init_kernel_s":0.0057455413043498993,"stencil_kernel_s":0.058571526780724525,"error_kernel_s":0.11835378594696522},"devices":[{"rank":0,"local_rank":0,"ordinal":0,"name":"Tesla P100-SXM2-16GB","pci_bus_id":"0002:01:00.0","compute_capability":"6.0","free_before_alloc_bytes":16530145280,"total_bytes":17071734784,"allocated_bytes":7757738240},{"rank":1,"local_rank":1,"ordinal":1,"name":"Tesla P100-SXM2-16GB","pci_bus_id":"0006:01:00.0","compute_capability":"6.0","free_before_alloc_bytes":16795435008,"total_bytes":17071734784,"allocated_bytes":7757738240}]}
+real 1.000 user 0.749 sys 0.573
+# job=1652145 N=864 L=1 K=3 repeat=3 backend=cuda ranks=2 threads=1 source=1652145/cuda-r3.out
+step=0 t=0 error=0
+step=1 t=0.00053520303053499493 error=1.6858736628933002e-12
+step=2 t=0.0010704060610699899 error=6.7433836292707383e-12
+step=3 t=0.0016056090916049849 error=1.5172751943737239e-11
+{"variant":1,"mode":"cuda","n":864,"intervals":863,"interior":862,"lengths":[1,1,1],"h":[0.0011587485515643105,0.0011587485515643105,0.0011587485515643105],"dt":0.00053520303053499493,"steps":3,"t_final":0.0016056090916049849,"ranks":2,"dims":[2,1,1],"threads":1,"time_s":0.067432167008519173,"error_final":1.5172751943737239e-11,"error_max_time":1.5172751943737239e-11,"timing_scope":"compute; first step included; initialization, analytical errors, dump and I/O excluded"}
+{"mode":"cuda","ranks":2,"timing_aggregation":"rank_max","timings":{"compute_s":0.067432167008519173,"initialization_s":0.25590163841843605,"finalization_s":0.099884809926152229,"analytical_error_s":0.21399172954261303,"h2d_s":0.0031415969133377075,"d2h_s":0.0031286254525184631,"mpi_halo_s":0.0031679030507802963,"mpi_error_s":0.098466141149401665,"mpi_dump_s":0,"init_kernel_s":0.005732191726565361,"stencil_kernel_s":0.058576431125402451,"error_kernel_s":0.11829370073974133},"devices":[{"rank":0,"local_rank":0,"ordinal":0,"name":"Tesla P100-SXM2-16GB","pci_bus_id":"0002:01:00.0","compute_capability":"6.0","free_before_alloc_bytes":16530145280,"total_bytes":17071734784,"allocated_bytes":7757738240},{"rank":1,"local_rank":1,"ordinal":1,"name":"Tesla P100-SXM2-16GB","pci_bus_id":"0006:01:00.0","compute_capability":"6.0","free_before_alloc_bytes":16795435008,"total_bytes":17071734784,"allocated_bytes":7757738240}]}
+real 1.014 user 0.798 sys 0.542
+# job=1652146 N=864 L=3.141592653589793 K=3 repeat=1 backend=cuda ranks=2 threads=1 source=1652146/cuda-r1.out
+step=0 t=0 error=0
+step=1 t=0.0016813899089077339 error=1.6858736628933002e-12
+step=2 t=0.0033627798178154679 error=6.7433836292707383e-12
+step=3 t=0.0050441697267232018 error=1.5172751943737239e-11
+{"variant":1,"mode":"cuda","n":864,"intervals":863,"interior":862,"lengths":[3.1415926535897931,3.1415926535897931,3.1415926535897931],"h":[0.0036403159369522518,0.0036403159369522518,0.0036403159369522518],"dt":0.0016813899089077339,"steps":3,"t_final":0.0050441697267232018,"ranks":2,"dims":[2,1,1],"threads":1,"time_s":0.067765383049845695,"error_final":1.5172751943737239e-11,"error_max_time":1.5172751943737239e-11,"timing_scope":"compute; first step included; initialization, analytical errors, dump and I/O excluded"}
+{"mode":"cuda","ranks":2,"timing_aggregation":"rank_max","timings":{"compute_s":0.067765383049845695,"initialization_s":0.25641882605850697,"finalization_s":0.099862953647971153,"analytical_error_s":0.22188047878444195,"h2d_s":0.0030632428824901581,"d2h_s":0.0033203102648258209,"mpi_halo_s":0.0032301973551511765,"mpi_error_s":0.10624006390571594,"mpi_dump_s":0,"init_kernel_s":0.006444200873374939,"stencil_kernel_s":0.058564029633998871,"error_kernel_s":0.12217286974191666},"devices":[{"rank":0,"local_rank":0,"ordinal":0,"name":"Tesla P100-SXM2-16GB","pci_bus_id":"0002:01:00.0","compute_capability":"6.0","free_before_alloc_bytes":16530145280,"total_bytes":17071734784,"allocated_bytes":7757738240},{"rank":1,"local_rank":1,"ordinal":1,"name":"Tesla P100-SXM2-16GB","pci_bus_id":"0006:01:00.0","compute_capability":"6.0","free_before_alloc_bytes":16795435008,"total_bytes":17071734784,"allocated_bytes":7757738240}]}
+real 1.072 user 0.754 sys 0.588
+# job=1652146 N=864 L=3.141592653589793 K=3 repeat=2 backend=cuda ranks=2 threads=1 source=1652146/cuda-r2.out
+step=0 t=0 error=0
+step=1 t=0.0016813899089077339 error=1.6858736628933002e-12
+step=2 t=0.0033627798178154679 error=6.7433836292707383e-12
+step=3 t=0.0050441697267232018 error=1.5172751943737239e-11
+{"variant":1,"mode":"cuda","n":864,"intervals":863,"interior":862,"lengths":[3.1415926535897931,3.1415926535897931,3.1415926535897931],"h":[0.0036403159369522518,0.0036403159369522518,0.0036403159369522518],"dt":0.0016813899089077339,"steps":3,"t_final":0.0050441697267232018,"ranks":2,"dims":[2,1,1],"threads":1,"time_s":0.067496960982680321,"error_final":1.5172751943737239e-11,"error_max_time":1.5172751943737239e-11,"timing_scope":"compute; first step included; initialization, analytical errors, dump and I/O excluded"}
+{"mode":"cuda","ranks":2,"timing_aggregation":"rank_max","timings":{"compute_s":0.067496960982680321,"initialization_s":0.24795587919652462,"finalization_s":0.099846068769693375,"analytical_error_s":0.21342619694769382,"h2d_s":0.0031677708029747009,"d2h_s":0.0031958054751157761,"mpi_halo_s":0.0031587686389684677,"mpi_error_s":0.097901497036218643,"mpi_dump_s":0,"init_kernel_s":0.0057470276951789856,"stencil_kernel_s":0.058576159179210663,"error_kernel_s":0.11851782165467739},"devices":[{"rank":0,"local_rank":0,"ordinal":0,"name":"Tesla P100-SXM2-16GB","pci_bus_id":"0002:01:00.0","compute_capability":"6.0","free_before_alloc_bytes":16530145280,"total_bytes":17071734784,"allocated_bytes":7757738240},{"rank":1,"local_rank":1,"ordinal":1,"name":"Tesla P100-SXM2-16GB","pci_bus_id":"0006:01:00.0","compute_capability":"6.0","free_before_alloc_bytes":16795435008,"total_bytes":17071734784,"allocated_bytes":7757738240}]}
+real 1.027 user 0.754 sys 0.565
+# job=1652146 N=864 L=3.141592653589793 K=3 repeat=3 backend=cuda ranks=2 threads=1 source=1652146/cuda-r3.out
+step=0 t=0 error=0
+step=1 t=0.0016813899089077339 error=1.6858736628933002e-12
+step=2 t=0.0033627798178154679 error=6.7433836292707383e-12
+step=3 t=0.0050441697267232018 error=1.5172751943737239e-11
+{"variant":1,"mode":"cuda","n":864,"intervals":863,"interior":862,"lengths":[3.1415926535897931,3.1415926535897931,3.1415926535897931],"h":[0.0036403159369522518,0.0036403159369522518,0.0036403159369522518],"dt":0.0016813899089077339,"steps":3,"t_final":0.0050441697267232018,"ranks":2,"dims":[2,1,1],"threads":1,"time_s":0.06753205694258213,"error_final":1.5172751943737239e-11,"error_max_time":1.5172751943737239e-11,"timing_scope":"compute; first step included; initialization, analytical errors, dump and I/O excluded"}
+{"mode":"cuda","ranks":2,"timing_aggregation":"rank_max","timings":{"compute_s":0.06753205694258213,"initialization_s":0.25755049474537373,"finalization_s":0.10050878673791885,"analytical_error_s":0.21383336372673512,"h2d_s":0.0031102839857339859,"d2h_s":0.0032189060002565384,"mpi_halo_s":0.0031262673437595367,"mpi_error_s":0.098193421959877014,"mpi_dump_s":0,"init_kernel_s":0.0057813208550214767,"stencil_kernel_s":0.058579152449965477,"error_kernel_s":0.11824602447450161},"devices":[{"rank":0,"local_rank":0,"ordinal":0,"name":"Tesla P100-SXM2-16GB","pci_bus_id":"0002:01:00.0","compute_capability":"6.0","free_before_alloc_bytes":16530145280,"total_bytes":17071734784,"allocated_bytes":7757738240},{"rank":1,"local_rank":1,"ordinal":1,"name":"Tesla P100-SXM2-16GB","pci_bus_id":"0006:01:00.0","compute_capability":"6.0","free_before_alloc_bytes":16795435008,"total_bytes":17071734784,"allocated_bytes":7757738240}]}
+real 1.016 user 0.816 sys 0.526
+# Supplemental hybrid measurements: results/stage4/hybrid20x2/raw/
+# job=1665314 N=864 L=1 K=3 repeat=1 backend=hybrid ranks=20 threads=2 source=1665314/hybrid-r1.out
+# command: mpiexec --map-by core --bind-to core --nooversubscribe -n 20 bash rank.sh build/wave_hybrid --n 864 --steps 3 --lx 1 --ly 1 --lz 1
+step=0 t=0 error=0
+step=1 t=0.00053520303053499493 error=1.6858861516282521e-12
+step=2 t=0.0010704060610699899 error=6.7434077374774857e-12
+step=3 t=0.0016056090916049849 error=1.5172727017212935e-11
+{"variant":1,"mode":"hybrid","n":864,"intervals":863,"interior":862,"lengths":[1,1,1],"h":[0.0011587485515643105,0.0011587485515643105,0.0011587485515643105],"dt":0.00053520303053499493,"steps":3,"t_final":0.0016056090916049849,"ranks":20,"dims":[5,2,2],"threads":2,"time_s":1.0140826813876629,"error_final":1.5172727017212935e-11,"error_max_time":1.5172727017212935e-11,"timing_scope":"compute; first step included; initialization, analytical errors, dump and I/O excluded"}
+{"mode":"hybrid","ranks":20,"timing_aggregation":"rank_max","timings":{"compute_s":1.0140826813876629,"initialization_s":4.6282856743782759,"finalization_s":0.13521348312497139,"analytical_error_s":7.2101184166967869,"mpi_halo_s":0.091568088158965111,"mpi_error_s":2.5223436206579208}}
+real 12.555 user 426.895 sys 10.188
+# job=1665314 N=864 L=1 K=3 repeat=2 backend=hybrid ranks=20 threads=2 source=1665314/hybrid-r2.out
+# command: mpiexec --map-by core --bind-to core --nooversubscribe -n 20 bash rank.sh build/wave_hybrid --n 864 --steps 3 --lx 1 --ly 1 --lz 1
+step=0 t=0 error=0
+step=1 t=0.00053520303053499493 error=1.6858861516282521e-12
+step=2 t=0.0010704060610699899 error=6.7434077374774857e-12
+step=3 t=0.0016056090916049849 error=1.5172727017212935e-11
+{"variant":1,"mode":"hybrid","n":864,"intervals":863,"interior":862,"lengths":[1,1,1],"h":[0.0011587485515643105,0.0011587485515643105,0.0011587485515643105],"dt":0.00053520303053499493,"steps":3,"t_final":0.0016056090916049849,"ranks":20,"dims":[5,2,2],"threads":2,"time_s":1.0096132848411798,"error_final":1.5172727017212935e-11,"error_max_time":1.5172727017212935e-11,"timing_scope":"compute; first step included; initialization, analytical errors, dump and I/O excluded"}
+{"mode":"hybrid","ranks":20,"timing_aggregation":"rank_max","timings":{"compute_s":1.0096132848411798,"initialization_s":4.6199539620429277,"finalization_s":0.13983104564249516,"analytical_error_s":7.4728201478719711,"mpi_halo_s":0.068695560097694397,"mpi_error_s":2.7752632591873407}}
+real 12.841 user 432.537 sys 10.120
+# job=1665314 N=864 L=1 K=3 repeat=3 backend=hybrid ranks=20 threads=2 source=1665314/hybrid-r3.out
+# command: mpiexec --map-by core --bind-to core --nooversubscribe -n 20 bash rank.sh build/wave_hybrid --n 864 --steps 3 --lx 1 --ly 1 --lz 1
+step=0 t=0 error=0
+step=1 t=0.00053520303053499493 error=1.6858861516282521e-12
+step=2 t=0.0010704060610699899 error=6.7434077374774857e-12
+step=3 t=0.0016056090916049849 error=1.5172727017212935e-11
+{"variant":1,"mode":"hybrid","n":864,"intervals":863,"interior":862,"lengths":[1,1,1],"h":[0.0011587485515643105,0.0011587485515643105,0.0011587485515643105],"dt":0.00053520303053499493,"steps":3,"t_final":0.0016056090916049849,"ranks":20,"dims":[5,2,2],"threads":2,"time_s":1.0023962110280991,"error_final":1.5172727017212935e-11,"error_max_time":1.5172727017212935e-11,"timing_scope":"compute; first step included; initialization, analytical errors, dump and I/O excluded"}
+{"mode":"hybrid","ranks":20,"timing_aggregation":"rank_max","timings":{"compute_s":1.0023962110280991,"initialization_s":4.6307547353208065,"finalization_s":0.14288428612053394,"analytical_error_s":7.2045470550656319,"mpi_halo_s":0.085889901965856552,"mpi_error_s":2.5137601215392351}}
+real 12.613 user 425.870 sys 11.150
+# job=1665315 N=864 L=3.141592653589793 K=3 repeat=1 backend=hybrid ranks=20 threads=2 source=1665315/hybrid-r1.out
+# command: mpiexec --map-by core --bind-to core --nooversubscribe -n 20 bash rank.sh build/wave_hybrid --n 864 --steps 3 --lx 3.141592653589793 --ly 3.141592653589793 --lz 3.141592653589793
+step=0 t=0 error=0
+step=1 t=0.0016813899089077339 error=1.6858861516282521e-12
+step=2 t=0.0033627798178154679 error=6.7434077374774857e-12
+step=3 t=0.0050441697267232018 error=1.5172727017212935e-11
+{"variant":1,"mode":"hybrid","n":864,"intervals":863,"interior":862,"lengths":[3.1415926535897931,3.1415926535897931,3.1415926535897931],"h":[0.0036403159369522518,0.0036403159369522518,0.0036403159369522518],"dt":0.0016813899089077339,"steps":3,"t_final":0.0050441697267232018,"ranks":20,"dims":[5,2,2],"threads":2,"time_s":1.0071652624756098,"error_final":1.5172727017212935e-11,"error_max_time":1.5172727017212935e-11,"timing_scope":"compute; first step included; initialization, analytical errors, dump and I/O excluded"}
+{"mode":"hybrid","ranks":20,"timing_aggregation":"rank_max","timings":{"compute_s":1.0071652624756098,"initialization_s":4.6441581211984158,"finalization_s":0.14082984998822212,"analytical_error_s":7.265782879665494,"mpi_halo_s":0.084898035973310471,"mpi_error_s":2.5470250695943832}}
+real 12.655 user 429.709 sys 10.441
+# job=1665315 N=864 L=3.141592653589793 K=3 repeat=2 backend=hybrid ranks=20 threads=2 source=1665315/hybrid-r2.out
+# command: mpiexec --map-by core --bind-to core --nooversubscribe -n 20 bash rank.sh build/wave_hybrid --n 864 --steps 3 --lx 3.141592653589793 --ly 3.141592653589793 --lz 3.141592653589793
+step=0 t=0 error=0
+step=1 t=0.0016813899089077339 error=1.6858861516282521e-12
+step=2 t=0.0033627798178154679 error=6.7434077374774857e-12
+step=3 t=0.0050441697267232018 error=1.5172727017212935e-11
+{"variant":1,"mode":"hybrid","n":864,"intervals":863,"interior":862,"lengths":[3.1415926535897931,3.1415926535897931,3.1415926535897931],"h":[0.0036403159369522518,0.0036403159369522518,0.0036403159369522518],"dt":0.0016813899089077339,"steps":3,"t_final":0.0050441697267232018,"ranks":20,"dims":[5,2,2],"threads":2,"time_s":1.0016814284026623,"error_final":1.5172727017212935e-11,"error_max_time":1.5172727017212935e-11,"timing_scope":"compute; first step included; initialization, analytical errors, dump and I/O excluded"}
+{"mode":"hybrid","ranks":20,"timing_aggregation":"rank_max","timings":{"compute_s":1.0016814284026623,"initialization_s":5.0387463066726923,"finalization_s":0.13877557776868343,"analytical_error_s":7.6638172566890717,"mpi_halo_s":0.069493336603045464,"mpi_error_s":2.9490406736731529}}
+real 13.061 user 436.749 sys 10.441
+# job=1665315 N=864 L=3.141592653589793 K=3 repeat=3 backend=hybrid ranks=20 threads=2 source=1665315/hybrid-r3.out
+# command: mpiexec --map-by core --bind-to core --nooversubscribe -n 20 bash rank.sh build/wave_hybrid --n 864 --steps 3 --lx 3.141592653589793 --ly 3.141592653589793 --lz 3.141592653589793
+step=0 t=0 error=0
+step=1 t=0.0016813899089077339 error=1.6858861516282521e-12
+step=2 t=0.0033627798178154679 error=6.7434077374774857e-12
+step=3 t=0.0050441697267232018 error=1.5172727017212935e-11
+{"variant":1,"mode":"hybrid","n":864,"intervals":863,"interior":862,"lengths":[3.1415926535897931,3.1415926535897931,3.1415926535897931],"h":[0.0036403159369522518,0.0036403159369522518,0.0036403159369522518],"dt":0.0016813899089077339,"steps":3,"t_final":0.0050441697267232018,"ranks":20,"dims":[5,2,2],"threads":2,"time_s":0.99335198104381561,"error_final":1.5172727017212935e-11,"error_max_time":1.5172727017212935e-11,"timing_scope":"compute; first step included; initialization, analytical errors, dump and I/O excluded"}
+{"mode":"hybrid","ranks":20,"timing_aggregation":"rank_max","timings":{"compute_s":0.99335198104381561,"initialization_s":4.642259044572711,"finalization_s":0.14079243876039982,"analytical_error_s":7.261041946709156,"mpi_halo_s":0.085495768114924431,"mpi_error_s":2.5435899663716555}}
+real 12.648 user 429.688 sys 10.642
+# job=1665316 N=1088 L=1 K=1 repeat=1 backend=hybrid ranks=20 threads=2 source=1665316/hybrid-r1.out
+# command: mpiexec --map-by core --bind-to core --nooversubscribe -n 20 bash rank.sh build/wave_hybrid --n 1088 --steps 1 --lx 1 --ly 1 --lz 1
+step=0 t=0 error=0
+step=1 t=0.00042491280161150011 error=6.6980465390100668e-13
+{"variant":1,"mode":"hybrid","n":1088,"intervals":1087,"interior":1086,"lengths":[1,1,1],"h":[0.00091996320147194111,0.00091996320147194111,0.00091996320147194111],"dt":0.00042491280161150011,"steps":1,"t_final":0.00042491280161150011,"ranks":20,"dims":[5,2,2],"threads":2,"time_s":0.59911155141890049,"error_final":6.6980465390100668e-13,"error_max_time":6.6980465390100668e-13,"timing_scope":"compute; first step included; initialization, analytical errors, dump and I/O excluded"}
+{"mode":"hybrid","ranks":20,"timing_aggregation":"rank_max","timings":{"compute_s":0.59911155141890049,"initialization_s":9.6877771858125925,"finalization_s":0.28681594878435135,"analytical_error_s":8.8677273448556662,"mpi_halo_s":0.045024232938885689,"mpi_error_s":4.2133409511297941}}
+real 17.409 user 579.049 sys 17.646
+# job=1665316 N=1088 L=1 K=1 repeat=2 backend=hybrid ranks=20 threads=2 source=1665316/hybrid-r2.out
+# command: mpiexec --map-by core --bind-to core --nooversubscribe -n 20 bash rank.sh build/wave_hybrid --n 1088 --steps 1 --lx 1 --ly 1 --lz 1
+step=0 t=0 error=0
+step=1 t=0.00042491280161150011 error=6.6980465390100668e-13
+{"variant":1,"mode":"hybrid","n":1088,"intervals":1087,"interior":1086,"lengths":[1,1,1],"h":[0.00091996320147194111,0.00091996320147194111,0.00091996320147194111],"dt":0.00042491280161150011,"steps":1,"t_final":0.00042491280161150011,"ranks":20,"dims":[5,2,2],"threads":2,"time_s":0.59388492256402969,"error_final":6.6980465390100668e-13,"error_max_time":6.6980465390100668e-13,"timing_scope":"compute; first step included; initialization, analytical errors, dump and I/O excluded"}
+{"mode":"hybrid","ranks":20,"timing_aggregation":"rank_max","timings":{"compute_s":0.59388492256402969,"initialization_s":9.1710614915937185,"finalization_s":0.2846734132617712,"analytical_error_s":8.3189496360719204,"mpi_halo_s":0.032160727307200432,"mpi_error_s":3.6744888033717871}}
+real 16.858 user 570.043 sys 16.637
+# job=1665316 N=1088 L=1 K=1 repeat=3 backend=hybrid ranks=20 threads=2 source=1665316/hybrid-r3.out
+# command: mpiexec --map-by core --bind-to core --nooversubscribe -n 20 bash rank.sh build/wave_hybrid --n 1088 --steps 1 --lx 1 --ly 1 --lz 1
+step=0 t=0 error=0
+step=1 t=0.00042491280161150011 error=6.6980465390100668e-13
+{"variant":1,"mode":"hybrid","n":1088,"intervals":1087,"interior":1086,"lengths":[1,1,1],"h":[0.00091996320147194111,0.00091996320147194111,0.00091996320147194111],"dt":0.00042491280161150011,"steps":1,"t_final":0.00042491280161150011,"ranks":20,"dims":[5,2,2],"threads":2,"time_s":0.59767311625182629,"error_final":6.6980465390100668e-13,"error_max_time":6.6980465390100668e-13,"timing_scope":"compute; first step included; initialization, analytical errors, dump and I/O excluded"}
+{"mode":"hybrid","ranks":20,"timing_aggregation":"rank_max","timings":{"compute_s":0.59767311625182629,"initialization_s":9.1771132312715054,"finalization_s":0.28012786060571671,"analytical_error_s":8.3091261424124241,"mpi_halo_s":0.033997854217886925,"mpi_error_s":3.6426101494580507}}
+real 16.836 user 568.238 sys 16.696
+# job=1665317 N=1088 L=3.141592653589793 K=1 repeat=1 backend=hybrid ranks=20 threads=2 source=1665317/hybrid-r1.out
+# command: mpiexec --map-by core --bind-to core --nooversubscribe -n 20 bash rank.sh build/wave_hybrid --n 1088 --steps 1 --lx 3.141592653589793 --ly 3.141592653589793 --lz 3.141592653589793
+step=0 t=0 error=0
+step=1 t=0.001334902935958946 error=6.6980465390100668e-13
+{"variant":1,"mode":"hybrid","n":1088,"intervals":1087,"interior":1086,"lengths":[3.1415926535897931,3.1415926535897931,3.1415926535897931],"h":[0.0028901496353171971,0.0028901496353171971,0.0028901496353171971],"dt":0.001334902935958946,"steps":1,"t_final":0.001334902935958946,"ranks":20,"dims":[5,2,2],"threads":2,"time_s":0.90515175461769104,"error_final":6.6980465390100668e-13,"error_max_time":6.6980465390100668e-13,"timing_scope":"compute; first step included; initialization, analytical errors, dump and I/O excluded"}
+{"mode":"hybrid","ranks":20,"timing_aggregation":"rank_max","timings":{"compute_s":0.90515175461769104,"initialization_s":9.1487325336784124,"finalization_s":0.28885696269571781,"analytical_error_s":8.4065542239695787,"mpi_halo_s":0.032295644283294678,"mpi_error_s":3.7212413959205151}}
+real 17.054 user 572.629 sys 17.094
+# job=1665317 N=1088 L=3.141592653589793 K=1 repeat=2 backend=hybrid ranks=20 threads=2 source=1665317/hybrid-r2.out
+# command: mpiexec --map-by core --bind-to core --nooversubscribe -n 20 bash rank.sh build/wave_hybrid --n 1088 --steps 1 --lx 3.141592653589793 --ly 3.141592653589793 --lz 3.141592653589793
+step=0 t=0 error=0
+step=1 t=0.001334902935958946 error=6.6980465390100668e-13
+{"variant":1,"mode":"hybrid","n":1088,"intervals":1087,"interior":1086,"lengths":[3.1415926535897931,3.1415926535897931,3.1415926535897931],"h":[0.0028901496353171971,0.0028901496353171971,0.0028901496353171971],"dt":0.001334902935958946,"steps":1,"t_final":0.001334902935958946,"ranks":20,"dims":[5,2,2],"threads":2,"time_s":0.59501900710165501,"error_final":6.6980465390100668e-13,"error_max_time":6.6980465390100668e-13,"timing_scope":"compute; first step included; initialization, analytical errors, dump and I/O excluded"}
+{"mode":"hybrid","ranks":20,"timing_aggregation":"rank_max","timings":{"compute_s":0.59501900710165501,"initialization_s":9.1398456338793039,"finalization_s":0.28075646981596947,"analytical_error_s":8.184921907261014,"mpi_halo_s":0.033412300050258636,"mpi_error_s":3.4989426005631685}}
+real 16.784 user 569.803 sys 16.606
+# job=1665317 N=1088 L=3.141592653589793 K=1 repeat=3 backend=hybrid ranks=20 threads=2 source=1665317/hybrid-r3.out
+# command: mpiexec --map-by core --bind-to core --nooversubscribe -n 20 bash rank.sh build/wave_hybrid --n 1088 --steps 1 --lx 3.141592653589793 --ly 3.141592653589793 --lz 3.141592653589793
+step=0 t=0 error=0
+step=1 t=0.001334902935958946 error=6.6980465390100668e-13
+{"variant":1,"mode":"hybrid","n":1088,"intervals":1087,"interior":1086,"lengths":[3.1415926535897931,3.1415926535897931,3.1415926535897931],"h":[0.0028901496353171971,0.0028901496353171971,0.0028901496353171971],"dt":0.001334902935958946,"steps":1,"t_final":0.001334902935958946,"ranks":20,"dims":[5,2,2],"threads":2,"time_s":0.59298568964004517,"error_final":6.6980465390100668e-13,"error_max_time":6.6980465390100668e-13,"timing_scope":"compute; first step included; initialization, analytical errors, dump and I/O excluded"}
+{"mode":"hybrid","ranks":20,"timing_aggregation":"rank_max","timings":{"compute_s":0.59298568964004517,"initialization_s":9.1791583001613617,"finalization_s":0.29695346392691135,"analytical_error_s":8.3101887684315443,"mpi_halo_s":0.033466892316937447,"mpi_error_s":3.6231545321643353}}
+real 16.907 user 571.275 sys 17.283

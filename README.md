@@ -253,7 +253,9 @@ N512 — отдельные `l1-r1/2/3`, `lpi-r1/2/3`, например
 job ID. `run` — внутренний режим, отказывающийся работать вне allocation.
 Сборка и запуск выполняются только на вычислительном узле. Используются очередь
 `short`, один эксклюзивный `polus-c4-ib.bmc.hpc.cs.msu.ru` (`-x`), 20 слотов и
-`span[hosts=1]`. Для `smoke` и `cuda` число P100 равно `STAGE4_RANKS` (1 или 2).
+`span[hosts=1]`. MPI+CUDA поддерживает только запуск на одном узле: решатель
+считает мировой ранг локальным и не проверяет размещение процессов.
+Для `smoke` и `cuda` число P100 равно `STAGE4_RANKS` (1 или 2).
 GPU-режим по умолчанию — `exclusive_process`. `STAGE4_GPU_MODE=shared` формирует
 `-gpu 'num=2:mode=shared:j_exclusive=yes'` при двух рангах: `shared` означает
 NVIDIA compute mode `Default`, а `j_exclusive=yes` запрещает LSF выделять эти
